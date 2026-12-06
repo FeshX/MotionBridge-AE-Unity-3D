@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using FeshX.MotionBridge.Editor.Build;
+using FeshX.MotionBridge.Editor.Demo;
+using FeshX.MotionBridge.Editor.Verify;
+
+namespace FeshX.MotionBridge.Editor.Menu
+{
+    /// <summary>
+    /// 日常使用者的唯一入口：选一个 bundle 目录，点“导入”。
+    /// 其余能力（逐帧预览、生成 Demo 场景、打开报告）都在同一窗口里，
+    /// 不需要记命令行、也不需要改脚本。
+    /// </summary>
+    public sealed class MotionBridgeWindow : EditorWindow
+    {
+        private const string BundleKey = "FeshX.MotionBridge.Window.Bundle";
+        private const string OutputKey = "FeshX.MotionBridge.Window.Output";
+
+        private string _bundlePath;
+        private string _outputRoot = "Assets/Generated";
+        private Vector2 _scroll;
+        private ImportResult _lastResult;
+
+        [MenuItem("Tools/FeshX MotionBridge/打开窗口 %#m", false, 0)]
+        public static void Open()
+        {
+            MotionBridgeWindow window = GetWindow<MotionBridgeWindow>("MotionBridge");
+            window.minSize = new Vector2(460f, 420f);
+            window.Show();
+        }
+
+        [MenuItem("Tools/FeshX MotionBridge/导入 Bundle…", false, 1)]
+        public static void ImportQuick()
+        {
+            Open();
+        }
+
+        private void OnEnable()
+        {
+            _bundlePath = EditorPrefs.GetString(BundleKey, "");
+            _outputRoot = EditorPrefs.GetString(OutputKey, "Assets/Generated");
+        }
+
+        private void OnGUI()
+        {
+            EditorGUILayout.Space(6f);
+            EditorGUILayout.LabelField("FeshX MotionBridge", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox(
+                "选择一个 MotionBridge bundle 目录（包含 manifest.json），点导入即可生成 Prefab、动画与外壳。",
+                MessageType.None);
+
+            EditorGUILayout.Space(6f);
+            EditorGUILayout.LabelField("Bundle 目录", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                _bundlePath = EditorGUILayout.TextField(_bundlePath);
+                if (GUILayout.Button("浏览…", GUILayout.Width(70f)))
+                {
+                    string picked = EditorUtility.OpenFolderPanel("选择 bundle 目录", _bundlePath, "");
+                    if (!string.IsNullOrEmpty(picked))
+                    {
+                        _bundlePath = picked;
+                        EditorPrefs.SetString(BundleKey, picked);
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(_bundlePath))
+            {
+                string manifest = Path.Combine(_bundlePath, "manifest.json");
+                if (!File.Exists(manifest))
+                {
+                    EditorGUILayout.HelpBox("这个目录里没有 manifest.json。", MessageType.Warning);
+                }
+            }
+
+            EditorGUILayout.Space(4f);
+            _outputRoot = EditorGUILayout.TextField("输出到", _outputRoot);
+
+            EditorGUILayout.Space(8f);
+            using (new EditorGUI.DisabledScope(string.IsNullOrEmpty(_bundlePath)))
+            {
+                if (GUILayout.Button("导入", GUILayout.Height(36f)))
+                {
+                    RunImport();
+                }
+            }
+
+            if (_lastResult != null)
+            {
+                DrawResult();
+            }
+
+            if (!string.IsNullOrEmpty(_bundlePath))
+            {
+                EditorGUILayout.Space(4f);
+                DrawActions();
+            }
+        }
+
+        private void DrawResult()
+        {
+            EditorGUILayout.Space(8f);
+            EditorGUILayout.LabelField(_lastResult.Success ? "导入成功" : "导入失败", EditorStyles.boldLabel);
+
+            EditorGUILayout.LabelField("版本", string.IsNullOrEmpty(_lastResult.VersionTag) ? "—" : _lastResult.VersionTag);
+            if (!string.IsNullOrEmpty(_lastResult.PrefabPath))
+            {
+                EditorGUILayout.LabelField("Prefab", _lastResult.PrefabPath);
+            }
+
+            if (!string.IsNullOrEmpty(_lastResult.ShellPath))
+            {
+                EditorGUILayout.LabelField("外壳", _lastResult.ShellPath);
+            }
+
+            CompareMetrics();
+
+            EditorGUILayout.Space(4f);
+            _scroll = EditorGUILayout.BeginScrollView(_scroll, GUILayout.MaxHeight(180f));
+            for (int i = 0; i < _lastResult.Diagnostics.Count; i++)
+            {
+                Diagnostic diagnostic = _lastResult.Diagnostics[i];
+                Color previous = GUI.color;
+                GUI.color = diagnostic.Severity == DiagnosticSeverity.Error
+                    ? new Color(1f, 0.55f, 0.55f)
+                    : (diagnostic.Severity == DiagnosticSeverity.Warning ? new Color(1f, 0.85f, 0.45f) : previous);
+                EditorGUILayout.LabelField("[" + diagnostic.Severity + "] " + diagnostic.Code, diagnostic.Message);
+                GUI.color = previous;
+            }
+
+            EditorGUILayout.EndScrollView();
+        }
+
+        private void CompareMetrics()
+        {
+            if (_lastResult.Comparison == null || !_lastResult.Comparison.Rendered)
+            {
+                return;
+            }
+
+            CompareResult comparison = _lastResult.Comparison;
+            string text = string.Format(
+                "参考帧比对：平均通道误差 {0:0.00}/255，99% 分位 {1:0}/255，超阈值像素 {2:0.000}%",
+                comparison.MeanChannelError, comparison.P99ChannelError, comparison.PixelMismatchRatio * 100d);
+
+            EditorGUILayout.HelpBox(text, comparison.WithinThreshold ? MessageType.Info : MessageType.Warning);
+        }
+
+        private void DrawActions()
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                using (new EditorGUI.DisabledScope(_lastResult == null || !_lastResult.Success))
+                {
+                    if (GUILayout.Button("选中生成的 Prefab"))
+                    {
+                        Object prefab = AssetDatabase.LoadAssetAtPath<GameObject>(_lastResult.PrefabPath);
+                        if (prefab != null)
+                        {
+                            Selection.activeObject = prefab;
+                            EditorGUIUtility.PingObject(prefab);
+                        }
+                    }
+
+                    if (GUILayout.Button("渲染逐帧图…"))
+                    {
+                        RenderStoryboard();
+                    }
+
+                    if (GUILayout.Button("生成 Demo 场景"))
+                    {
+                        BuildDemoScene();
+                    }
+                }
+            }
+
+            using (new EditorGUI.DisabledScope(_lastResult == null || string.IsNullOrEmpty(_lastResult.ReportPath)))
+            {
+                if (GUILayout.Button("打开导入报告"))
+                {
+                    EditorUtility.OpenWithDefaultApp(_lastResult.ReportPath);
+                }
+            }
+        }
+
+        private void RunImport()
+        {
+            EditorPrefs.SetString(BundleKey, _bundlePath);
+            EditorPrefs.SetString(OutputKey, _outputRoot);
+
+            _lastResult = ImportPipeline.Run(new ImportOptions
+            {
+                BundlePath = _bundlePath,
+                OutputRoot = string.IsNullOrEmpty(_outputRoot) ? "Assets/Generated" : _outputRoot
+            });
+
+            if (_lastResult.Success)
+            {
+                Object prefab = AssetDatabase.LoadAssetAtPath<GameObject>(_lastResult.PrefabPath);
+                if (prefab != null)
+                {
+                    Selection.activeObject = prefab;
+                    EditorGUIUtility.PingObject(prefab);
+                }
+            }
+
+            Repaint();
+        }
+
+        private void RenderStoryboard()
+        {
+            string output = EditorUtility.OpenFolderPanel("选择逐帧图输出目录", "", "");
+            if (string.IsNullOrEmpty(output))
+            {
+                return;
+            }
+
+            int code = StoryboardRenderer.Render(_lastResult.PrefabPath, output, 16);
+            if (code == 0)
+            {
+                EditorUtility.RevealInFinder(output);
+            }
+            else
+            {
+                EditorUtility.DisplayDialog("渲染失败", "逐帧渲染返回错误码 " + code + "，详见 Console。", "好");
+            }
+        }
+
+        private void BuildDemoScene()
+        {
+            if (string.IsNullOrEmpty(_lastResult.ShellPath) ||
+                AssetDatabase.LoadAssetAtPath<GameObject>(_lastResult.ShellPath) == null)
+            {
+                EditorUtility.DisplayDialog("缺少外壳", "这次导入没有生成外壳 Prefab，无法生成 Demo 场景。", "好");
+                return;
+            }
+
+            const string scenePath = "Assets/Demo/Showcase.unity";
+            DemoSceneBuilder.Build(_lastResult.ShellPath, scenePath);
+            EditorUtility.DisplayDialog("完成", "Demo 场景已生成：" + scenePath + "\n直接按 Play 即可预览。", "好");
+        }
+    }
+}

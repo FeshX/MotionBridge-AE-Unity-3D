@@ -1,0 +1,105 @@
+{
+  "format": "feshx.motionbridge",
+  "version": "1.0",
+  "sourceProjectId": "fixture-project-baked",
+  "samplingInterpolation": "linear",
+  "composition": {
+    "id": "comp-baked",
+    "name": "BakedMenu",
+    "width": 480,
+    "height": 270,
+    "fps": { "numerator": 30, "denominator": 1 },
+    "displayStartSeconds": 0,
+    "rangeSeconds": [0, 1],
+    "handoffSeconds": 0.9666666667
+  },
+  "assets": [
+    {
+      "id": "img-bg",
+      "path": "assets/bg.png",
+      "kind": "png",
+      "width": 480,
+      "height": 270,
+      "alpha": "straight"
+    },
+    {
+      "id": "img-play",
+      "path": "assets/play.png",
+      "kind": "png",
+      "width": 80,
+      "height": 56,
+      "alpha": "straight"
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer-bg",
+      "name": "Background",
+      "parentId": null,
+      "orderTopFirst": 2,
+      "role": "layer",
+      "assetId": "img-bg",
+      "inSeconds": 0,
+      "outSeconds": 1,
+      "localImageRect": [0, 0, 480, 270],
+      "anchor": [240, 135],
+      "snapshot": {
+        "position": [240, 135],
+        "scalePercent": [100, 100],
+        "rotationDegrees": 0,
+        "opacityPercent": 100
+      },
+      "tracks": [
+        {
+          "property": "opacity",
+          "interpolation": "sampled_linear",
+          "samples": [
+            { "time": 0, "value": [0] },
+            { "time": 0.5, "value": [100] },
+            { "time": 1, "value": [100] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer-play",
+      "name": "Play",
+      "parentId": null,
+      "orderTopFirst": 1,
+      "role": "button",
+      "assetId": "img-play",
+      "inSeconds": 0,
+      "outSeconds": 1,
+      "localImageRect": [200, 122, 80, 56],
+      "anchor": [240, 150],
+      "snapshot": {
+        "position": [240, 150],
+        "scalePercent": [100, 100],
+        "rotationDegrees": 0,
+        "opacityPercent": 100
+      }
+    }
+  ],
+  "transition": {
+    "mode": "baked",
+    "sequence": {
+      "pathPattern": "assets/transition/frame_{index}.png",
+      "indexStart": 0,
+      "indexDigits": 6,
+      "frameCount": 30,
+      "fps": { "numerator": 30, "denominator": 1 },
+      "startSeconds": 0,
+      "width": 480,
+      "height": 270,
+      "alpha": "straight",
+      "coveredLayerIds": ["layer-play"]
+    }
+  },
+  "requiredFeatures": [
+    "ui-image",
+    "canvas-group",
+    "button",
+    "opacity-track",
+    "baked-sequence"
+  ]
+}

@@ -1,0 +1,28 @@
+# Unity 开发工程产物
+work/UnityDev/[Ll]ibrary/
+work/UnityDev/[Tt]emp/
+work/UnityDev/[Oo]bj/
+work/UnityDev/[Bb]uild/
+work/UnityDev/[Ll]ogs/
+work/UnityDev/[Uu]ser[Ss]ettings/
+work/UnityDev/[Mm]emoryCaptures/
+work/UnityDev/*.csproj
+work/UnityDev/*.sln
+work/UnityDev/*.slnx
+
+# 导入产物（由工具生成，不入库）
+work/UnityDev/Assets/Generated/
+work/UnityDev/Assets/GeneratedTests*/
+work/UnityDev/Assets/MotionBridge/
+work/UnityDev/Assets/MotionBridgeTests*/
+
+# 批处理临时产物
+work/*.log
+work/test-results.xml
+work/playmode-results.xml
+work/bad-bundle/
+work/Builds/
+
+# Python
+__pycache__/
+*.pyc

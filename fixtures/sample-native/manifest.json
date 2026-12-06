@@ -1,0 +1,162 @@
+{
+  "format": "feshx.motionbridge",
+  "version": "1.0",
+  "sourceProjectId": "fixture-project-0001",
+  "samplingInterpolation": "linear",
+  "composition": {
+    "id": "comp-main-menu",
+    "name": "MainMenu",
+    "width": 1920,
+    "height": 1080,
+    "fps": { "numerator": 30, "denominator": 1 },
+    "displayStartSeconds": 0,
+    "rangeSeconds": [0, 2],
+    "handoffSeconds": 1.9666666667
+  },
+  "assets": [
+    {
+      "id": "img-bg",
+      "path": "assets/background.png",
+      "kind": "png",
+      "width": 1920,
+      "height": 1080,
+      "alpha": "straight"
+    },
+    {
+      "id": "img-play",
+      "path": "assets/play.png",
+      "kind": "png",
+      "width": 440,
+      "height": 160,
+      "alpha": "straight"
+    },
+    {
+      "id": "img-settings",
+      "path": "assets/settings.png",
+      "kind": "png",
+      "width": 440,
+      "height": 160,
+      "alpha": "straight"
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer-bg",
+      "name": "Background",
+      "parentId": null,
+      "orderTopFirst": 3,
+      "role": "layer",
+      "assetId": "img-bg",
+      "inSeconds": 0,
+      "outSeconds": 2,
+      "localImageRect": [0, 0, 1920, 1080],
+      "anchor": [960, 540],
+      "snapshot": {
+        "position": [960, 540],
+        "scalePercent": [100, 100],
+        "rotationDegrees": 0,
+        "opacityPercent": 100
+      }
+    },
+    {
+      "id": "layer-play",
+      "name": "Play",
+      "parentId": null,
+      "orderTopFirst": 2,
+      "role": "button",
+      "assetId": "img-play",
+      "inSeconds": 0,
+      "outSeconds": 2,
+      "localImageRect": [540, 620, 440, 160],
+      "anchor": [760, 700],
+      "snapshot": {
+        "position": [760, 700],
+        "scalePercent": [100, 100],
+        "rotationDegrees": 0,
+        "opacityPercent": 100
+      },
+      "tracks": [
+        {
+          "property": "position",
+          "interpolation": "sampled_linear",
+          "samples": [
+            { "time": 0, "value": [760, 980] },
+            { "time": 0.5, "value": [760, 860] },
+            { "time": 1.2, "value": [760, 700] },
+            { "time": 1.9666666667, "value": [760, 700] }
+          ]
+        },
+        {
+          "property": "opacity",
+          "interpolation": "sampled_linear",
+          "samples": [
+            { "time": 0, "value": [0] },
+            { "time": 0.5, "value": [70] },
+            { "time": 1.2, "value": [100] },
+            { "time": 1.9666666667, "value": [100] }
+          ]
+        },
+        {
+          "property": "scale",
+          "interpolation": "sampled_linear",
+          "samples": [
+            { "time": 0, "value": [88, 88] },
+            { "time": 1.2, "value": [100, 100] },
+            { "time": 1.9666666667, "value": [100, 100] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer-settings",
+      "name": "Settings",
+      "parentId": null,
+      "orderTopFirst": 1,
+      "role": "button",
+      "assetId": "img-settings",
+      "inSeconds": 0,
+      "outSeconds": 2,
+      "localImageRect": [940, 620, 440, 160],
+      "anchor": [1160, 700],
+      "snapshot": {
+        "position": [1160, 700],
+        "scalePercent": [100, 100],
+        "rotationDegrees": 0,
+        "opacityPercent": 100
+      },
+      "tracks": [
+        {
+          "property": "position",
+          "interpolation": "sampled_linear",
+          "samples": [
+            { "time": 0, "value": [1160, 980] },
+            { "time": 0.7, "value": [1160, 840] },
+            { "time": 1.4, "value": [1160, 700] },
+            { "time": 1.9666666667, "value": [1160, 700] }
+          ]
+        },
+        {
+          "property": "opacity",
+          "interpolation": "sampled_linear",
+          "samples": [
+            { "time": 0, "value": [0] },
+            { "time": 0.7, "value": [70] },
+            { "time": 1.4, "value": [100] },
+            { "time": 1.9666666667, "value": [100] }
+          ]
+        }
+      ]
+    }
+  ],
+  "transition": { "mode": "native" },
+  "reference": { "handoffImage": "reference/handoff.png" },
+  "requiredFeatures": [
+    "ui-image",
+    "canvas-group",
+    "button",
+    "position-track",
+    "opacity-track",
+    "scale-track",
+    "handoff-reference"
+  ]
+}

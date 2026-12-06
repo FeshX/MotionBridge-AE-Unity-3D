@@ -1,0 +1,111 @@
+{
+  "format": "feshx.motionbridge",
+  "version": "1.0",
+  "sourceProjectId": "fixture-project-partial",
+  "samplingInterpolation": "linear",
+  "composition": {
+    "id": "comp-partial",
+    "name": "PartialMenu",
+    "width": 480,
+    "height": 270,
+    "fps": { "numerator": 30, "denominator": 1 },
+    "displayStartSeconds": 0,
+    "rangeSeconds": [0, 1],
+    "handoffSeconds": 0.9666666667
+  },
+  "assets": [
+    { "id": "img-backdrop", "path": "assets/backdrop.png", "kind": "png", "width": 480, "height": 270, "alpha": "straight" },
+    { "id": "img-card", "path": "assets/card.png", "kind": "png", "width": 100, "height": 80, "alpha": "straight" },
+    { "id": "img-play", "path": "assets/play.png", "kind": "png", "width": 80, "height": 56, "alpha": "straight" },
+    { "id": "img-hud", "path": "assets/hud.png", "kind": "png", "width": 60, "height": 24, "alpha": "straight" }
+  ],
+  "layers": [
+    {
+      "id": "layer-backdrop",
+      "name": "Backdrop",
+      "parentId": null,
+      "orderTopFirst": 4,
+      "role": "layer",
+      "assetId": "img-backdrop",
+      "inSeconds": 0,
+      "outSeconds": 1,
+      "localImageRect": [0, 0, 480, 270],
+      "anchor": [240, 135],
+      "snapshot": { "position": [240, 135], "scalePercent": [100, 100], "rotationDegrees": 0, "opacityPercent": 100 }
+    },
+    {
+      "id": "layer-card",
+      "name": "Card",
+      "parentId": null,
+      "orderTopFirst": 3,
+      "role": "layer",
+      "assetId": "img-card",
+      "inSeconds": 0,
+      "outSeconds": 1,
+      "localImageRect": [190, 130, 100, 80],
+      "anchor": [240, 170],
+      "snapshot": { "position": [240, 170], "scalePercent": [100, 100], "rotationDegrees": 0, "opacityPercent": 100 }
+    },
+    {
+      "id": "layer-play",
+      "name": "Play",
+      "parentId": null,
+      "orderTopFirst": 2,
+      "role": "button",
+      "assetId": "img-play",
+      "inSeconds": 0,
+      "outSeconds": 1,
+      "localImageRect": [200, 142, 80, 56],
+      "anchor": [240, 170],
+      "snapshot": { "position": [240, 170], "scalePercent": [100, 100], "rotationDegrees": 0, "opacityPercent": 100 }
+    },
+    {
+      "id": "layer-hud",
+      "name": "Hud",
+      "parentId": null,
+      "orderTopFirst": 1,
+      "role": "layer",
+      "assetId": "img-hud",
+      "inSeconds": 0,
+      "outSeconds": 1,
+      "localImageRect": [400, 20, 60, 24],
+      "anchor": [430, 32],
+      "snapshot": { "position": [430, 32], "scalePercent": [100, 100], "rotationDegrees": 0, "opacityPercent": 100 },
+      "tracks": [
+        {
+          "property": "opacity",
+          "interpolation": "sampled_linear",
+          "samples": [
+            { "time": 0, "value": [0] },
+            { "time": 0.5, "value": [100] },
+            { "time": 1, "value": [100] }
+          ]
+        }
+      ]
+    }
+  ],
+  "transition": {
+    "mode": "baked",
+    "sequence": {
+      "pathPattern": "assets/transition/frame_{index}.png",
+      "indexStart": 0,
+      "indexDigits": 6,
+      "frameCount": 30,
+      "fps": { "numerator": 30, "denominator": 1 },
+      "startSeconds": 0,
+      "bakedRect": [40, 100, 400, 140],
+      "width": 400,
+      "height": 140,
+      "alpha": "straight",
+      "coveredLayerIds": ["layer-card", "layer-play"]
+    }
+  },
+  "requiredFeatures": [
+    "ui-image",
+    "canvas-group",
+    "button",
+    "opacity-track",
+    "baked-sequence",
+    "partial-baked-sequence"
+  ]
+}

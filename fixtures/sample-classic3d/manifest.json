@@ -1,0 +1,102 @@
+{
+  "format": "feshx.motionbridge",
+  "version": "1.0",
+  "composition": {
+    "id": "synthetic-demo",
+    "name": "Classic3D_Demo",
+    "width": 960,
+    "height": 540,
+    "fps": {
+      "numerator": 30,
+      "denominator": 1
+    },
+    "rangeSeconds": [
+      0,
+      1
+    ],
+    "handoffSeconds": 0.96
+  },
+  "camera": {
+    "type": "single-node",
+    "position": [
+      480,
+      270,
+      -1080
+    ],
+    "zoom": 1080
+  },
+  "assets": [
+    {
+      "id": "button",
+      "path": "assets/button.png",
+      "kind": "png",
+      "width": 440,
+      "height": 160,
+      "alpha": "straight"
+    }
+  ],
+  "layers": [
+    {
+      "id": "button-3d",
+      "name": "Continue",
+      "parentId": null,
+      "orderTopFirst": 1,
+      "role": "button",
+      "assetId": "button",
+      "inSeconds": 0,
+      "outSeconds": 1,
+      "localImageRect": [
+        0,
+        0,
+        440,
+        160
+      ],
+      "anchor": [
+        220.0,
+        80.0
+      ],
+      "snapshot": {
+        "position": [
+          480,
+          270
+        ],
+        "scalePercent": [
+          100,
+          100
+        ],
+        "rotationDegrees": 0,
+        "opacityPercent": 100
+      },
+      "outputMode": "native_3d_plane",
+      "transform3d": {
+        "origin": [
+          480,
+          270,
+          0
+        ],
+        "basisX": [
+          0.9063077870366499,
+          0,
+          0.42261826174069944
+        ],
+        "basisY": [
+          0,
+          1,
+          0
+        ],
+        "basisZ": [
+          -0.42261826174069944,
+          0,
+          0.9063077870366499
+        ]
+      }
+    }
+  ],
+  "transition": {
+    "mode": "native"
+  },
+  "requiredFeatures": [
+    "native-3d-plane",
+    "classic-3d-camera"
+  ]
+}

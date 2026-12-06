@@ -1,0 +1,13 @@
+{
+  "name": "com.feshx.motionbridge",
+  "version": "0.1.0",
+  "displayName": "FeshX MotionBridge",
+  "description": "把 After Effects 导出的 MotionBridge bundle 导入为可编辑的 uGUI 层、AnimationClip 与用户外壳 Prefab。",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.ugui": "2.0.0"
+  },
+  "author": {
+    "name": "FeshX"
+  }
+}

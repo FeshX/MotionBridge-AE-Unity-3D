@@ -1,0 +1,19 @@
+{
+    "name": "FeshX.MotionBridge.Editor",
+    "rootNamespace": "FeshX.MotionBridge.Editor",
+    "references": [
+        "FeshX.MotionBridge.Runtime",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
