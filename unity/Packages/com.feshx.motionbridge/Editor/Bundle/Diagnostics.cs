@@ -123,6 +123,7 @@ namespace FeshX.MotionBridge.Editor
         public const string SnapshotMismatch = "MB0070";
         public const string SequenceBudget = "MB0071";
         public const string ReferenceMismatch = "MB0072";
+        public const string AccuracyMismatch = "MB0073";
         public const string ImportFailed = "MB0090";
     }
 }

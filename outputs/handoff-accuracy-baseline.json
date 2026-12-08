@@ -1,0 +1,42 @@
+{
+  "composition": {
+    "id": "comp-static-poc",
+    "name": "闪跳仿制合成 3d 动效实现",
+    "width": 1920,
+    "height": 1080,
+    "fps": {
+      "numerator": 60000,
+      "denominator": 1000
+    },
+    "rangeSeconds": [
+      0,
+      15
+    ],
+    "handoffSeconds": 1.916667
+  },
+  "unityVersion": "6000.3.24f1",
+  "sourceBundle": "MotionBridgeStatic_1796565404055",
+  "manifestSha256": "8b129c1830b11e99207107743d00eb68e1fa0272202addbf32a72a2093c5ac75",
+  "referenceSha256": "686bb99181dd912dafefde14e881f694f9a470fd3a33c167f82fd40ddbe28c29",
+  "layerModes": {
+    "baked_visual": 25
+  },
+  "pixelThresholds": {
+    "meanChannelError": 2,
+    "p99ChannelError": 8
+  },
+  "pixelComparison": {
+    "path": "reference/handoff.png",
+    "rendered": true,
+    "error": "",
+    "meanChannelError": 26.7772,
+    "p99ChannelError": 95,
+    "maxChannelError": 140,
+    "mismatchRatio": 0.956124,
+    "withinThreshold": false
+  },
+  "geometry": {
+    "measured": false,
+    "reason": "No native AE corner samples in this archived layer bake."
+  }
+}

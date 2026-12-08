@@ -31,6 +31,7 @@ namespace FeshX.MotionBridge.Editor.Build
         public string ShellPath;
         public string ReportPath;
         public CompareResult Comparison;
+        public AccuracyComparison Accuracy;
         public readonly DiagnosticBag Diagnostics = new DiagnosticBag();
     }
 
@@ -124,6 +125,11 @@ namespace FeshX.MotionBridge.Editor.Build
             if (manifest.Reference != null)
             {
                 RunReferenceComparison(manifest, built, result);
+            }
+
+            if (HasAccuracyGroundTruth(manifest))
+            {
+                RunAccuracyComparison(manifest, built, result);
             }
 
             AssetDatabase.SaveAssets();
@@ -461,6 +467,75 @@ namespace FeshX.MotionBridge.Editor.Build
             }
         }
 
+        private static bool HasAccuracyGroundTruth(BundleManifest manifest)
+        {
+            if (manifest == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < manifest.Layers.Count; i++)
+            {
+                if (manifest.Layers[i].AeScreenCorners != null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void RunAccuracyComparison(BundleManifest manifest, BuiltPrefab built, ImportResult result)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(built.PrefabPath);
+            if (prefab == null)
+            {
+                result.Diagnostics.Warn(DiagnosticCodes.AccuracyMismatch, built.PrefabPath,
+                    "无法加载生成的 Prefab，跳过 AE/Unity 角点校验");
+                return;
+            }
+
+            AccuracyComparison comparison;
+            try
+            {
+                comparison = AccuracyComparer.Compare(prefab, manifest, AccuracyThresholds.CreateDefault());
+            }
+            catch (Exception exception)
+            {
+                result.Diagnostics.Warn(DiagnosticCodes.AccuracyMismatch, "$.accuracy",
+                    "AE/Unity 角点校验抛出异常，已跳过：" + exception.Message);
+                return;
+            }
+
+            result.Accuracy = comparison;
+            if (!comparison.Available)
+            {
+                result.Diagnostics.Warn(DiagnosticCodes.AccuracyMismatch, "$.accuracy",
+                    "AE/Unity 角点校验无法完成：" + comparison.Error);
+                return;
+            }
+
+            string metrics = string.Format(CultureInfo.InvariantCulture,
+                "AE/Unity 角点误差：图层 {0}，角点 {1}，平均 {2:0.###}px，RMS {3:0.###}px，P99 {4:0.###}px，最大 {5:0.###}px（目标 平均≤{6:0.###}、P99≤{7:0.###}）",
+                comparison.ComparedLayers,
+                comparison.ComparedCorners,
+                comparison.MeanPixelError,
+                comparison.RmsPixelError,
+                comparison.P99PixelError,
+                comparison.MaxPixelError,
+                AccuracyThresholds.CreateDefault().MeanCornerErrorPixels,
+                AccuracyThresholds.CreateDefault().P99CornerErrorPixels);
+
+            if (comparison.WithinThreshold)
+            {
+                result.Diagnostics.Info(DiagnosticCodes.AccuracyMismatch, "$.accuracy", metrics);
+            }
+            else
+            {
+                result.Diagnostics.Warn(DiagnosticCodes.AccuracyMismatch, "$.accuracy", metrics);
+            }
+        }
+
         private static ImportResult Finish(ImportResult result, BundleManifest manifest)
         {
             result.Success = result.Success && !result.Diagnostics.HasErrors;
@@ -475,7 +550,7 @@ namespace FeshX.MotionBridge.Editor.Build
             Directory.CreateDirectory(directory);
 
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
-            string path = Path.Combine(directory, "import-" + stamp + ".json");
+            string path = Path.Combine(directory, "import-" + stamp + "-" + Guid.NewGuid().ToString("N") + ".json");
 
             StringBuilder json = new StringBuilder();
             json.Append("{\n");
@@ -570,6 +645,46 @@ namespace FeshX.MotionBridge.Editor.Build
                     json.Append("    \"withinThreshold\": ").Append(comparison.WithinThreshold ? "true" : "false").Append("\n");
                 }
 
+                json.Append("  },\n");
+            }
+
+            if (result.Accuracy != null)
+            {
+                AccuracyComparison accuracy = result.Accuracy;
+                json.Append("  \"accuracy\": {\n");
+                json.Append("    \"sampleTimeSeconds\": ").Append(manifest.Composition.HandoffSeconds.ToString("R", CultureInfo.InvariantCulture)).Append(",\n");
+                json.Append("    \"cornerOrder\": [\"TL\",\"TR\",\"BL\",\"BR\"],\n");
+                json.Append("    \"available\": ").Append(accuracy.Available ? "true" : "false").Append(",\n");
+                json.Append("    \"error\": ").Append(Quote(accuracy.Error)).Append(",\n");
+                json.Append("    \"comparedLayers\": ").Append(accuracy.ComparedLayers.ToString(CultureInfo.InvariantCulture)).Append(",\n");
+                json.Append("    \"comparedCorners\": ").Append(accuracy.ComparedCorners.ToString(CultureInfo.InvariantCulture)).Append(",\n");
+                json.Append("    \"meanPixelError\": ").Append(accuracy.MeanPixelError.ToString("0.######", CultureInfo.InvariantCulture)).Append(",\n");
+                json.Append("    \"rmsPixelError\": ").Append(accuracy.RmsPixelError.ToString("0.######", CultureInfo.InvariantCulture)).Append(",\n");
+                json.Append("    \"p99PixelError\": ").Append(accuracy.P99PixelError.ToString("0.######", CultureInfo.InvariantCulture)).Append(",\n");
+                json.Append("    \"maxPixelError\": ").Append(accuracy.MaxPixelError.ToString("0.######", CultureInfo.InvariantCulture)).Append(",\n");
+                json.Append("    \"withinThreshold\": ").Append(accuracy.WithinThreshold ? "true" : "false").Append(",\n");
+                json.Append("    \"layers\": [");
+                for (int i = 0; i < accuracy.Layers.Count; i++)
+                {
+                    LayerAccuracyResult layer = accuracy.Layers[i];
+                    if (i > 0)
+                    {
+                        json.Append(',');
+                    }
+
+                    json.Append("\n      { \"id\": ").Append(Quote(layer.LayerId))
+                        .Append(", \"name\": ").Append(Quote(layer.LayerName))
+                        .Append(", \"comparedCorners\": ").Append(layer.ComparedCorners.ToString(CultureInfo.InvariantCulture))
+                        .Append(", \"meanPixelError\": ").Append(layer.MeanPixelError.ToString("0.######", CultureInfo.InvariantCulture))
+                        .Append(", \"rmsPixelError\": ").Append(layer.RmsPixelError.ToString("0.######", CultureInfo.InvariantCulture))
+                        .Append(", \"maxPixelError\": ").Append(layer.MaxPixelError.ToString("0.######", CultureInfo.InvariantCulture))
+                        .Append(", \"cornerErrorPixels\": [")
+                        .Append(string.Join(",", Array.ConvertAll(layer.CornerErrors, v => v < 0 ? "null" : v.ToString("0.######", CultureInfo.InvariantCulture))))
+                        .Append("]")
+                        .Append(", \"error\": ").Append(Quote(layer.Error)).Append(" }");
+                }
+
+                json.Append(accuracy.Layers.Count > 0 ? "\n    ]\n" : "]\n");
                 json.Append("  },\n");
             }
 

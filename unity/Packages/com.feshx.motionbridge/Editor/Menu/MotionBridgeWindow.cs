@@ -136,17 +136,28 @@ namespace FeshX.MotionBridge.Editor.Menu
 
         private void CompareMetrics()
         {
-            if (_lastResult.Comparison == null || !_lastResult.Comparison.Rendered)
+            if (_lastResult.Comparison != null && _lastResult.Comparison.Rendered)
             {
-                return;
+                CompareResult comparison = _lastResult.Comparison;
+                string text = string.Format(
+                    "参考帧比对：平均通道误差 {0:0.00}/255，99% 分位 {1:0}/255，超阈值像素 {2:0.000}%",
+                    comparison.MeanChannelError, comparison.P99ChannelError, comparison.PixelMismatchRatio * 100d);
+
+                EditorGUILayout.HelpBox(text, comparison.WithinThreshold ? MessageType.Info : MessageType.Warning);
             }
 
-            CompareResult comparison = _lastResult.Comparison;
-            string text = string.Format(
-                "参考帧比对：平均通道误差 {0:0.00}/255，99% 分位 {1:0}/255，超阈值像素 {2:0.000}%",
-                comparison.MeanChannelError, comparison.P99ChannelError, comparison.PixelMismatchRatio * 100d);
-
-            EditorGUILayout.HelpBox(text, comparison.WithinThreshold ? MessageType.Info : MessageType.Warning);
+            if (_lastResult.Accuracy != null && _lastResult.Accuracy.Available)
+            {
+                AccuracyComparison accuracy = _lastResult.Accuracy;
+                string accuracyText = string.Format(
+                    "AE/Unity 角点误差：平均 {0:0.###}px，RMS {1:0.###}px，P99 {2:0.###}px，最大 {3:0.###}px",
+                    accuracy.MeanPixelError,
+                    accuracy.RmsPixelError,
+                    accuracy.P99PixelError,
+                    accuracy.MaxPixelError);
+                EditorGUILayout.HelpBox(accuracyText,
+                    accuracy.WithinThreshold ? MessageType.Info : MessageType.Warning);
+            }
         }
 
         private void DrawActions()

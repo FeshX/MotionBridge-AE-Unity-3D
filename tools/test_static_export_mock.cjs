@@ -114,10 +114,11 @@ function run(options = {}) {
             this.layers = { addNull() {
                 const point = { expression: '', expressionError: '', valueAtTime() {
                     if (/\.sourceTime\(time\)/.test(this.expression)) return [0.7, 0, 0];
-                    const m = this.expression.match(/layer\((\d+)\)\.(toWorldVec|toWorld)\(\[([^\]]+)\]\)/);
+                    const m = this.expression.match(/layer\((\d+)\)\.(toWorldVec|toWorld|toComp)\(\[([^\]]+)\]\)/);
                     assert.ok(m, this.expression);
                     const target = self.items[Number(m[1]) - 1];
                     const vector = m[3].split(',').map(Number);
+                    if (m[2] === 'toComp') return [vector[0] + 12, vector[1] + 7, 0];
                     if (target instanceof CameraLayer) {
                         if (m[2] === 'toWorld') return [-400, 250, 0];
                         if (vector[0]) return [0, 0, -1];
@@ -218,6 +219,7 @@ assert.equal(video.panelResult.success, true, video.panelResult.message);
 assert.equal(video.manifest.layers[0].outputMode, 'native_3d_plane');
 assert.equal(video.manifest.assets[0].width, 200);
 assert.equal(video.manifest.assets[0].height, 100);
+assert.deepEqual(video.manifest.layers[0].aeScreenCorners, [12,7,212,7,12,107,212,107]);
 assert.deepEqual(video.manifest.layers[0].transform3d.origin, [400, 250, 0]);
 assert.equal(video.renders[0].width, 200);
 assert.equal(video.renders[0].height, 100);

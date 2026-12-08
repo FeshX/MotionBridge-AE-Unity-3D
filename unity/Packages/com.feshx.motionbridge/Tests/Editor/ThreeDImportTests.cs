@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using FeshX.MotionBridge.Editor.Build;
+using FeshX.MotionBridge.Editor.Verify;
 
 namespace FeshX.MotionBridge.Tests
 {
@@ -94,6 +95,14 @@ namespace FeshX.MotionBridge.Tests
                         Assert.AreEqual(expected.y, actualY, 1f, "第 " + i + " 个角的 Y 投影不一致");
                         Assert.Greater(viewport.z, 0f, "角点应位于相机前方");
                     }
+
+                    AccuracyComparison accuracy = result.Accuracy;
+                    Assert.IsNotNull(accuracy);
+                    Assert.IsTrue(accuracy.Available, accuracy.Error);
+                    Assert.AreEqual(1, accuracy.ComparedLayers);
+                    Assert.AreEqual(4, accuracy.ComparedCorners);
+                    Assert.LessOrEqual(accuracy.MeanPixelError, 0.5d);
+                    Assert.LessOrEqual(accuracy.P99PixelError, 1d);
                 }
                 finally
                 {
@@ -129,6 +138,9 @@ namespace FeshX.MotionBridge.Tests
                     CreateShell = false
                 });
                 Assert.IsTrue(result.Success, Describe(result));
+                // The reference corners still describe the original camera.
+                Assert.IsFalse(result.Accuracy.WithinThreshold);
+                Assert.Greater(result.Accuracy.MaxPixelError, 1d);
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(result.PrefabPath);
                 Assert.IsNotNull(prefab);
                 GameObject instance = UnityEngine.Object.Instantiate(prefab);
@@ -186,6 +198,24 @@ namespace FeshX.MotionBridge.Tests
             float bx = Mathf.Cos(yaw);
             float bz = Mathf.Sin(yaw);
 
+            Vector3 aeCamera = new Vector3(CompWidth * 0.5f, CompHeight * 0.5f, -Zoom);
+            Vector3 aeOrigin = new Vector3(CompWidth * 0.5f, CompHeight * 0.5f, 0f);
+            Vector2[] screenCornerInputs = { new Vector2(0, 0), new Vector2(PanelWidth, 0),
+                new Vector2(0, PanelHeight), new Vector2(PanelWidth, PanelHeight) };
+            StringBuilder screenCorners = new StringBuilder("[");
+            for (int i = 0; i < screenCornerInputs.Length; i++)
+            {
+                Vector2 local = screenCornerInputs[i];
+                Vector3 point = aeOrigin + new Vector3(bx, 0f, bz) * (local.x - AnchorX) +
+                                Vector3.up * (local.y - AnchorY);
+                Vector2 projected = ThreeDMath.ProjectAe(point, aeCamera, Zoom, CompWidth, CompHeight);
+                if (i > 0) screenCorners.Append(',');
+                screenCorners.Append(projected.x.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
+                screenCorners.Append(',');
+                screenCorners.Append(projected.y.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture));
+            }
+            screenCorners.Append(']');
+
             string manifest = "{" +
                 "\"format\":\"feshx.motionbridge\",\"version\":\"1.0\"," +
                 "\"composition\":{\"id\":\"c3\",\"name\":\"ThreeDComp\"," +
@@ -209,7 +239,7 @@ namespace FeshX.MotionBridge.Tests
                 bz.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + "]," +
                 "\"basisY\":[0,1,0],\"basisZ\":[" +
                 (-bz).ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + ",0," +
-                bx.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + "]}}]," +
+                bx.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + "]},\"aeScreenCorners\":" + screenCorners + "}]," +
                 "\"transition\":{\"mode\":\"native\"}," +
                 "\"requiredFeatures\":[\"native-3d-plane\",\"classic-3d-camera\"]}";
 

@@ -119,6 +119,12 @@ namespace FeshX.MotionBridge.Editor.Bundle
         /// <summary>3D 逐帧采样（可选）。</summary>
         public readonly List<Transform3DSample> Samples3D = new List<Transform3DSample>();
 
+        /// <summary>
+        /// AE toComp() 返回的四个角点，按左上、右上、左下、右下排列，
+        /// 数组格式为 [x0,y0,x1,y1,x2,y2,x3,y3]，单位是合成像素。
+        /// </summary>
+        public double[] AeScreenCorners;
+
         public bool Is3D
         {
             get { return OutputMode == "native_3d_plane"; }

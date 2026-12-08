@@ -560,6 +560,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 ReadTracks(node, layer, path, diagnostics);
                 ReadOutputMode(node, layer, path, diagnostics);
                 ReadEffectHints(node, layer, path, diagnostics);
+                ReadLayerAccuracy(node, layer, path, diagnostics);
 
                 manifest.Layers.Add(layer);
             }
@@ -682,6 +683,28 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 layer.EffectHints.Add(hint);
             }
+        }
+
+        private static void ReadLayerAccuracy(JsonValue layerNode, LayerDef layer, string path,
+            DiagnosticBag diagnostics)
+        {
+            double[] corners;
+            if (!TryGetNumberArray(layerNode, "aeScreenCorners", path, diagnostics, false, 8, out corners))
+            {
+                return;
+            }
+
+            for (int i = 0; i < corners.Length; i++)
+            {
+                if (double.IsNaN(corners[i]) || double.IsInfinity(corners[i]))
+                {
+                    diagnostics.Error(DiagnosticCodes.BadNumber, path + ".aeScreenCorners",
+                        "AE 屏幕角点必须是有限数值");
+                    return;
+                }
+            }
+
+            layer.AeScreenCorners = corners;
         }
 
         private static void ReadTransform3D(JsonValue layerNode, LayerDef layer, string path, DiagnosticBag diagnostics)

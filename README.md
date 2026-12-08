@@ -160,6 +160,15 @@ PlayMode 测试依赖 `Assets/Generated*/` 下已有的生成物，所以顺序�
 - **AE 导出端**：`ae/export_bundle.jsx` 在 AE 里建演示合成（背景 + 卡片 + 两个动画按钮），预检不支持的特性、逐层渲染 PNG、逐帧采样位置/缩放/旋转/不透明度、导出参考帧并写 manifest；`tools/export-ae-bundle.cmd` 一键运行。已在 AE 2024（24.2）上验证：4 层 / 60 帧的合成导出后导入 Unity，参考帧比对平均误差 **0.23/255**、99 分位 1/255。
 - `schema/` 下的 JSON Schema 尚未落地，当前以校验器实现为准。
 
+## 交接帧误差基准
+
+在 AE 面板选定交接帧并导出原生 3D 平面，再用 Unity 的 MotionBridge 窗口导入。导入报告位于开发工程的 `Logs/MotionBridge/import-*.json`。
+
+- `accuracy` 对比 AE `toComp()` 和 Unity Prefab 实际矩形的投影。四角顺序为左上、右上、左下、右下，单位为合成像素。报告列出每角的欧氏距离，以及平均、RMS、P99 和最大值。初始目标为平均 ≤ 0.5 px、P99 ≤ 1 px。旧包及全画布烘焙层缺少独立几何采样。
+- `reference` 比较同尺寸交接参考图和 Unity 渲染图的 RGBA。平均值按全部通道计算，P99 按每个像素最大的通道差计算。目标平均 ≤ 2/255、P99 ≤ 8/255。复测时应保持输入 bundle、采样时刻、输出尺寸和 Unity 色彩设置一致。
+
+目标合成的 25 层烘焙样本和输入指纹见 [交接帧实测基准](outputs/handoff-accuracy-baseline.json)。
+
 ## 环境
 
 - Unity 6000.3.24f1（方案中的 Unity 6.3）

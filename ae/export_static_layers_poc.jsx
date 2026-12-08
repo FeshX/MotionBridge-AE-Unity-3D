@@ -387,6 +387,18 @@
     function sampleWorld(sampleLayer, index, method, value, time) {
         return evalPoint(sampleLayer, method, "thisComp.layer(" + index + ")." + method + "([" + num(value[0]) + "," + num(value[1]) + "," + num(value[2]) + "])", time);
     }
+    function sampleScreenPoint(sampleLayer, index, value, time) {
+        return evalPoint(sampleLayer, "toComp", "thisComp.layer(" + index + ").toComp([" + num(value[0]) + "," + num(value[1]) + "," + num(value[2]) + "])", time);
+    }
+    function screenCornersJson(sampleLayer, index, width, height, time) {
+        var points = [[0, 0, 0], [width, 0, 0], [0, height, 0], [width, height, 0]];
+        var values = [];
+        for (var i = 0; i < points.length; i++) {
+            var point = sampleScreenPoint(sampleLayer, index, points[i], time);
+            values.push(num(point[0]), num(point[1]));
+        }
+        return "[" + values.join(",") + "]";
+    }
     function sampleSourceTime(sampleLayer, index, time) {
         return evalPoint(sampleLayer, "sourceTime", "var t=thisComp.layer(" + index + ").sourceTime(time); [t,0,0]", time)[0];
     }
@@ -656,6 +668,9 @@
                 }
                 layerJson += ',"transform3d":{"origin":' + vec(origin) + ',"basisX":' + vec(basisX) +
                     ',"basisY":' + vec(basisY) + ',"basisZ":' + vec(basisZ) + '}';
+                // toComp() is AE's evaluated screen-space result. Keep it as
+                // ground truth for an independent Unity projection comparison.
+                layerJson += ',"aeScreenCorners":' + screenCornersJson(sampleNode, item.index, width, height, time);
             }
             layersJson.push(layerJson + '}');
         }
