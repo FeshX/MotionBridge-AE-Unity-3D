@@ -1,0 +1,39 @@
+{
+  "full": {
+    "count": 451,
+    "mean": 0.466405,
+    "p99": 8,
+    "worstFrame": 759,
+    "worstFrameMean": 1.685203,
+    "maxChannelDiff": 231,
+    "over8": 0.0116233
+  },
+  "opening": {
+    "count": 121,
+    "mean": 0.579969,
+    "p99": 8,
+    "worstFrame": 759,
+    "worstFrameMean": 1.685203,
+    "maxChannelDiff": 231,
+    "over8": 0.0127229
+  },
+  "settled": {
+    "count": 330,
+    "mean": 0.424765,
+    "p99": 7,
+    "worstFrame": 870,
+    "worstFrameMean": 0.424765,
+    "maxChannelDiff": 118,
+    "over8": 0.0112201
+  },
+  "handoff": {
+    "count": 1,
+    "mean": 0.424765,
+    "p99": 7,
+    "worstFrame": 1170,
+    "worstFrameMean": 0.424765,
+    "maxChannelDiff": 118,
+    "over8": 0.0112201
+  },
+  "uniquePairs": 106
+}

@@ -3,7 +3,7 @@
 把 After Effects 里的 UI 入场/转场导入 Unity uGUI 的工具链：AE 负责创作与导出，MotionBridge 负责翻译，Unity 负责运行。最终界面中的背景、按钮、装饰都是独立节点，可以移动、替图、加组件、绑事件。
 
 - 方案文档：[`outputs/FeshX-MotionBridge-方案.md`](outputs/FeshX-MotionBridge-方案.md)
-- 当前状态：**Unity 侧 3D 竖切已跑通**（2026-11-10）；真实 AE 工程正在做安全预检与静态混合图层 POC。
+- 已支持 [AE 工作区运动采样](ae/README-Panel.md)和 Unity 导入回放。查看[《代神行窃 · 原声版》451 帧对照与误差数据](comparisons/score-menu/)，或[下载离线对照包](https://github.com/FeshX/feshx-motionbridge-ae-unity-ae-motionbridge/releases/download/score-menu-451-v1/MotionBridge-Score-Comparison.zip)。
 
 ## 目录
 
