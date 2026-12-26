@@ -14,6 +14,7 @@ class Widget {
     add(type, bounds, text) {
         const widget = new Widget(type, text);
         if (type === 'dropdownlist') {
+            widget.items = text.map(label => ({text:label}));
             let current = null;
             Object.defineProperty(widget, 'selection', { get() { return current; }, set(value) { current = { index: value }; } });
         }
@@ -42,11 +43,17 @@ const comp = new CompItem();
 const calls = [];
 let accept = true;
 const globals = {};
+const saved = {};
+const settings = {
+    haveSetting: (section,key) => (section + key) in saved,
+    getSetting: (section,key) => saved[section+key],
+    saveSetting: (section,key,value) => { saved[section+key] = value; }
+};
 const context = {
     Panel, Window, Folder, File, CompItem,
-    app: { project: { activeItem: comp } },
+    app: { project: { activeItem: comp }, settings },
     confirm: () => accept,
-    $: { fileName: '/ae/FeshX_MotionBridge.jsx', global: globals, runBackend(file) {
+    $: { locale:'zh_CN',fileName: '/ae/FeshX_MotionBridge.jsx', global: globals, runBackend(file) {
         const options = globals.FeshXMotionBridgeOptions;
         calls.push({ file, options });
         globals.FeshXMotionBridgeResult = { success: true, message: 'ok', path: '/out/result' };
@@ -55,7 +62,7 @@ const context = {
 };
 vm.runInNewContext(script, context);
 const button = text => widgets.find(widget => widget.type === 'button' && widget.text === text);
-const mode = widgets.find(widget => widget.type === 'dropdownlist');
+const [language, mode] = widgets.filter(widget => widget.type === 'dropdownlist');
 const status = widgets.find(widget => widget.type === 'edittext' && widget.text.startsWith('就绪'));
 button('只读预检').onClick();
 assert.match(calls[0].file, /preflight_bundle\.jsx$/);
@@ -123,4 +130,37 @@ context.app.project.activeItem = null;
 button('只读预检').onClick();
 assert.match(status.text, /请先在 AE 中打开或选中合成/);
 assert.equal(calls.length, 9);
-console.log('AE panel mock passed including work-area motion sampling.');
+context.app.project.activeItem = comp;
+comp.selectedLayers = [{index:2, name:'右侧 UI'}];
+mode.selection = 1;
+language.selection = 2;
+language.onChange();
+assert.equal(mode.selection.index,1);
+assert.equal(mode.items[1].text,'Selected layers in AE');
+assert.ok(widgets.find(widget => widget.text.includes('右侧 UI')));
+button('Sample work area motion (experimental)').onClick();
+assert.equal(calls.at(-1).options.selectedOnly,true);
+assert.match(calls.at(-1).options.localize('分层交接帧需要经典 3D 渲染器'), /Classic 3D/);
+assert.match(status.text,/Location: \/out\/result/);
+function reopen(locale) {
+    widgets.length = 0;
+    context.$.locale=locale;
+    vm.runInNewContext(script,context);
+    return widgets.find(w=>w.type==='dropdownlist');
+}
+const remembered = reopen('zh_TW');
+assert.equal(remembered.selection.index,2);
+assert.ok(button('Preflight'));
+remembered.selection=0;
+remembered.onChange();
+assert.ok(button('只读预检'));
+for (const locale of ['ja_JP','ko_KR','en-US','']) {
+    reopen(locale);
+    assert.ok(button('Preflight'),locale);
+}
+const auto = reopen('en_US');
+auto.selection=1;
+auto.onChange();
+assert.ok(button('导出当前帧'));
+assert.equal(reopen('en_US').selection.index,1);
+console.log('AE panel mock passed including motion, locale fallback, switching and persistence.');

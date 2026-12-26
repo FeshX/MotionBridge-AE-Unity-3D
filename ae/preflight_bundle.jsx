@@ -8,6 +8,7 @@
  */
 (function () {
     var options = $.global && $.global.FeshXMotionBridgeOptions;
+    var mbText = options && options.localize || function (text) { return text; };
     var REPORT_PATH = (options && options.preflightPath) || $.getenv("FESHX_MB_PREFLIGHT_PATH") ||
         "F:/ae-motionbridge/status/preflight.json";
     var AUTO = $.getenv("FESHX_MB_AUTO") === "1";
@@ -99,14 +100,14 @@
         var parent = file.parent;
         if (!parent.exists) { parent.create(); }
         file.encoding = "UTF-8";
-        if (!file.open("w")) { throw new Error("无法写入预检报告: " + path); }
+        if (!file.open("w")) { throw new Error(mbText("无法写入预检报告: ") + path); }
         file.write(text);
         file.close();
     }
 
     try {
         if (!app.project || !(app.project.activeItem instanceof CompItem)) {
-            throw new Error("请先在 AE 中选中或打开要测试的合成");
+            throw new Error(mbText("请先在 AE 中选中或打开要测试的合成"));
         }
         var comp = app.project.activeItem;
         var layerJson = [];
@@ -162,17 +163,17 @@
             layerJson.join(",") + ']}';
         write(REPORT_PATH, json);
         if (options) {
-            $.global.FeshXMotionBridgeResult = { success: true, message: "只读预检完成。", path: REPORT_PATH };
+            $.global.FeshXMotionBridgeResult = { success: true, message: mbText("只读预检完成。"), path: REPORT_PATH };
         } else if (AUTO) {
             var statusPath = $.getenv("FESHX_MB_STATUS_PATH");
             if (statusPath) { write(statusPath, "DONE\n" + REPORT_PATH); }
-        } else { alert("MotionBridge 只读预检完成。\n" + REPORT_PATH); }
+        } else { alert(mbText("MotionBridge 只读预检完成。\n") + REPORT_PATH); }
     } catch (e) {
         if (options) {
             $.global.FeshXMotionBridgeResult = { success: false, message: e.toString(), path: "" };
         } else if (AUTO) {
             var errorPath = $.getenv("FESHX_MB_STATUS_PATH");
             if (errorPath) { write(errorPath, "ERROR\n" + e.toString()); }
-        } else { alert("MotionBridge 只读预检失败：" + e.toString()); }
+        } else { alert(mbText("MotionBridge 只读预检失败：") + e.toString()); }
     }
 })();

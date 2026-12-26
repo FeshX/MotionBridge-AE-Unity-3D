@@ -1,54 +1,65 @@
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
 # MotionBridge · AE → Unity 3D
 
-**把 After Effects 里的 3D 图层和相机运动带进 Unity，让入场动画接上可点击的 UI。**
+**Bring 3D layers and camera motion from After Effects into Unity, then let players click the menu you animated.**
 
-MotionBridge 由 **AE 导出面板**和 **Unity 编辑器与运行时包**组成。你可以在 AE 里设计镜头、视差和按钮入场，在 Unity 里回放这段运动，再为分层按钮绑定点击事件。
+**[Download both plugins v0.2.0](https://github.com/FeshX/MotionBridge-AE-Unity-3D/releases/download/v0.2.0/MotionBridge-AE-Unity-3D-v0.2.0.zip)** · [Install and import](INSTALL.md) · [Unity UPM](unity/Packages/com.feshx.motionbridge/) · [AE JSX](ae/)
 
-**[下载双端插件 v0.1.0](https://github.com/FeshX/MotionBridge-AE-Unity-3D/releases/download/v0.1.0/MotionBridge-AE-Unity-3D-v0.1.0.zip)**　·　[安装与首次导入](INSTALL.md)　·　[AE 面板说明](ae/README-Panel.md)　·　[Unity 包源码](unity/Packages/com.feshx.motionbridge/)
-
-| 01　AE 与 Unity 同帧对照 | 02　Unity 接管按钮交互 |
+| AE and Unity on the same frame | Interactive buttons in Unity |
 | :---: | :---: |
-| ![移动分隔线，左侧为 AE，右侧为 Unity 3D](docs/media/wipe.gif) | ![在 Unity 中点击终端和任务，进入对应场景后返回菜单](docs/media/click.gif) |
-| 左侧是 AE 原图，右侧是 Unity 渲染 | 悬停、按压、跳转、返回 |
+| ![Moving divider with AE on the left and Unity on the right](docs/media/wipe.gif) | ![Clicking two buttons, visiting their scenes and returning to the menu](docs/media/click.gif) |
 
-## 两条导入路径
+## Choose what to bring into Unity
 
-| 目标 | After Effects | Unity |
+| Goal | After Effects | Unity |
 | --- | --- | --- |
-| **回放一段 3D 运动**（实验） | 选定工作区，逐帧采样图层变换、锚点、透明度和相机 Zoom | 选中运动 JSON，创建变换层级。绑定贴图、启用相机后，用 `MotionBridgeSamplePlayer` 播放或定位到指定帧 |
-| **把某一帧变成可操作的菜单** | 停在目标帧，选中要做成按钮的 3D 预合成，导出分层交接帧 | 导入含 `manifest.json` 的目录，生成带独立按钮的 uGUI Prefab，绑定点击事件 |
+| **Replay a shot in 3D (experimental)** | Sample layer transforms, anchor points, opacity and camera zoom across the work area. | Import the motion JSON, bind artwork and enable the camera. Play or seek with `MotionBridgeSamplePlayer`. |
+| **Make a frame interactive** | Park on a frame and select the 3D precomps that should become buttons. Export a layered handoff. | Import the folder containing `manifest.json` to create a uGUI prefab with individual buttons. Bind their click events. |
 
-两条路径可以单独使用，也可以在运动结束时切换到预加载的菜单。已有开场视频时，只需做分层交接。
+Use either workflow on its own or preload the menu and reveal it when the animation ends. If you already have an intro video, you only need the layered handoff. Motion JSON holds evaluated samples. Artwork, nested compositions and effects need separate setup. Original easing curves and expression code stay in AE. Use one perspective camera per shot and split the export at cuts.
 
-**当前边界**　运动 JSON 保存逐帧计算结果，不含素材、原始缓动曲线和表达式源码。3D 片段需要一台贯穿工作区的透视相机，切镜时请分段导出。嵌套合成、局部效果和按钮事件需要在 Unity 工程里配置。
+## Panel languages
 
-## 实例 · 从 AE 双视图到 Unity 场景
+Both panels start in **Auto / 自动**. Chinese locales use Simplified Chinese. Other locales use English. AE reads its scripting locale and Unity reads the system language. Choose **English** or **简体中文** in either panel to override it. Each app remembers its own choice. Layer names and artwork stay as authored.
 
-以下画面来自个人小游戏《代神行窃》。插件下载包只包含双端工具和说明，游戏工程与美术资源独立于插件。
+<details>
+<summary>View both panels in English and Simplified Chinese</summary>
 
-**After Effects**　左侧自定义视图展示图层的空间关系，右侧是活动摄像机画面。
+| After Effects | Unity |
+| :---: | :---: |
+| ![MotionBridge AE (en)](docs/media/ae-panel-en.jpg) | ![MotionBridge Unity (en)](docs/media/unity-panel-en.jpg) |
+| [AE · 简体中文](docs/media/ae-panel-zh.jpg) | [Unity · 简体中文](docs/media/unity-panel-zh.jpg) |
 
-![AE 自定义视图与活动摄像机](docs/media/after-effects.png)
+</details>
 
-**Unity**　左上 Scene 视图隐藏背景，便于观察人物和 UI 平面的距离。左下 Game 视图显示相机合成结果。展开右侧 UI 层级，可以单独选中编队、干员、任务和基建等节点。
+## Example · From AE views to a Unity scene
 
-[![Unity 场景、游戏视图、图层层级与 3D 变换参数](docs/media/unity-editor.jpg)](docs/media/unity-editor.jpg)
+These captures come from a personal game project, 《代神行窃》. The download contains the AE export panel, Unity editor and runtime package, and installation guides. The game and its art are separate.
 
-[查看 Unity 运行时原图](docs/media/unity-game.png)　·　[查看并排视频](comparisons/score-menu/Compare.mp4)　·　[逐帧数据与离线对照包](comparisons/score-menu/)
+**After Effects**　The custom view on the left shows the spacing between layers. The active camera on the right shows the composition.
 
-### 还原精度
+![After Effects · The custom view on the left shows the spacing between layers. The active camera on the right shows the composition.](docs/media/after-effects.png)
 
-这段测试覆盖第 749 至 1199 帧，共 **451 帧**，分辨率 1920 × 1080，帧率 60 fps。左上动图节选了入场和静止画面，测量使用完整逐帧 PNG。
+**Unity**　The Scene view hides the background so you can see the gap between the character and the UI planes. Game shows the camera output below. Expand the hierarchy on the right to select individual buttons.
 
-| 测量项 | 平均值 | P99 |
+[![Unity · Scene / Game / Hierarchy / Inspector](docs/media/unity-editor.jpg)](docs/media/unity-editor.jpg)
+
+[Full Unity frame](docs/media/unity-game.png) · [Side-by-side video](comparisons/score-menu/Compare.mp4) · [Frame data and offline comparison](comparisons/score-menu/)
+
+### How close is this shot?
+
+Frames 749–1199 at 1920 × 1080 and 60 fps. The GIF shows an excerpt. The measurements use all **451 pairs of PNG frames**.
+
+| Measurement | Mean | P99 |
 | --- | ---: | ---: |
-| [15 个 3D 平面，共 27,060 个角点的投影误差](comparisons/score-menu/geometry.json) | 0.000318 px | 0.000610 px |
-| [RGB 单通道绝对差](comparisons/score-menu/pixels.json) | 0.466 / 255 | 8 / 255 |
+| [Projected corner error · 15 planes, 27,060 corners](comparisons/score-menu/geometry.json) | 0.000318 px | 0.000610 px |
+| [Absolute difference per RGB channel](comparisons/score-menu/pixels.json) | 0.466 / 255 | 8 / 255 |
 
-角点误差只衡量位置。这个案例另外使用了 AE 导出的遮罩、文字和局部擦除贴图，镜头模糊与位移在 Unity 中近似实现。表中结果仅适用于这个片段。
+Corner error measures position only. This shot also uses masks, text and local wipe textures rendered in AE, with lens blur and displacement approximated in Unity. These measurements apply to this shot alone.
 
-## 开发与测试
+---
 
-[开发文档](docs/development.md) · [示例数据](fixtures/) · [问题反馈](https://github.com/FeshX/MotionBridge-AE-Unity-3D/issues)
+Tested on Windows with After Effects 2024/2025 and Unity 6.3 LTS. Unity package ID `com.feshx.motionbridge`.
 
-测试环境为 Windows、After Effects 2024／2025 和 Unity 6.3 LTS。Unity 包 ID 为 `com.feshx.motionbridge`，导入菜单位于 **Tools → FeshX MotionBridge**。
+[Development notes (Chinese)](docs/development.md) · [Sample bundles](fixtures/) · [Report an issue](https://github.com/FeshX/MotionBridge-AE-Unity-3D/issues)

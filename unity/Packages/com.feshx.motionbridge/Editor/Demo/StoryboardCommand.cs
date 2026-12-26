@@ -25,7 +25,7 @@ namespace FeshX.MotionBridge.Editor.Demo
 
                 if (string.IsNullOrEmpty(bundle) || string.IsNullOrEmpty(output))
                 {
-                    Debug.LogError("[MotionBridge] 需要 -mbBundle 与 -mbOutput");
+                    Debug.LogError(MBText.T("[MotionBridge] 需要 -mbBundle 与 -mbOutput"));
                     EditorApplication.Exit(2);
                     return;
                 }

@@ -22,7 +22,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 {
                     if (stream.Length < 33)
                     {
-                        error = "文件过短，不是有效的 PNG";
+                        error = MBText.T("文件过短，不是有效的 PNG");
                         return false;
                     }
 
@@ -30,7 +30,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     int read = stream.Read(buffer, 0, buffer.Length);
                     if (read != buffer.Length)
                     {
-                        error = "读取 PNG 头失败";
+                        error = MBText.T("读取 PNG 头失败");
                         return false;
                     }
                 }
@@ -45,14 +45,14 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 if (buffer[i] != Signature[i])
                 {
-                    error = "PNG 签名不匹配";
+                    error = MBText.T("PNG 签名不匹配");
                     return false;
                 }
             }
 
             if (buffer[12] != 'I' || buffer[13] != 'H' || buffer[14] != 'D' || buffer[15] != 'R')
             {
-                error = "缺少 IHDR 块";
+                error = MBText.T("缺少 IHDR 块");
                 return false;
             }
 
@@ -61,7 +61,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (width <= 0 || height <= 0)
             {
-                error = "PNG 尺寸非法：" + width + "x" + height;
+                error = MBText.T("PNG 尺寸非法：") + width + "x" + height;
                 return false;
             }
 

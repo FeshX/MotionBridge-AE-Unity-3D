@@ -8,25 +8,30 @@ namespace FeshX.MotionBridge.Editor.Menu
     /// <summary>Imports an AE work-area sample as an editable transform hierarchy.</summary>
     public static class SampledMotionImport
     {
-        [MenuItem("Tools/FeshX MotionBridge/从选中的运动 JSON 创建变换层级", false, 2)]
+        [MenuItem("Tools/FeshX MotionBridge/Import Motion JSON · 从选中的运动 JSON 创建变换层级", false, 2)]
         private static void ImportSelected()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || !(Selection.activeObject is TextAsset json))
+            Import(Selection.activeObject as TextAsset);
+        }
+
+        internal static void Import(TextAsset json)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || !json)
             {
-                EditorUtility.DisplayDialog("MotionBridge", "请在编辑模式下，在 Project 窗口选中 AE 导出的运动 JSON。", "确定");
+                EditorUtility.DisplayDialog("MotionBridge", MBText.T("请在编辑模式下，在 Project 窗口选中 AE 导出的运动 JSON。"), MBText.T("确定"));
                 return;
             }
 
             try
             {
                 var root = CreateHierarchy(json);
-                Undo.RegisterCreatedObjectUndo(root, "Import MotionBridge transforms");
+                Undo.RegisterCreatedObjectUndo(root, MBText.T("导入运动数据"));
                 Selection.activeGameObject = root;
-                Debug.Log("运动层级已创建。按图层绑定素材。相机默认关闭，各合成的嵌套关系需要单独连接。", root);
+                Debug.Log(MBText.T("运动层级已创建。按图层绑定素材。相机默认关闭，各合成的嵌套关系需要单独连接。"), root);
             }
             catch (Exception ex)
             {
-                EditorUtility.DisplayDialog("MotionBridge", "无法导入运动数据。\n" + ex.Message, "确定");
+                EditorUtility.DisplayDialog("MotionBridge", MBText.T("无法导入运动数据。\n") + MBText.MotionError(ex.Message), MBText.T("确定"));
             }
         }
 

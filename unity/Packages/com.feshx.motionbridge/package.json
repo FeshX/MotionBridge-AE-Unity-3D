@@ -1,8 +1,8 @@
 {
   "name": "com.feshx.motionbridge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "MotionBridge | AE to Unity 3D",
-  "description": "在 Unity 中回放 After Effects 工作区的 3D 图层与相机采样，导入分层交接帧并生成可交互的 uGUI Prefab。",
+  "description": "Replay After Effects 3D layer and camera motion in Unity and import layered frames as interactive uGUI prefabs. 支持 3D 运动采样回放和分层 UI 交接。",
   "unity": "6000.0",
   "dependencies": {
     "com.unity.ugui": "2.0.0"

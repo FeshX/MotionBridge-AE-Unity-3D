@@ -1,35 +1,36 @@
-# MotionBridge | AE → Unity 3D
+**English** · [简体中文](INSTALL.zh-CN.md) · [日本語](INSTALL.ja.md) · [한국어](INSTALL.ko.md)
 
-双端插件包含 After Effects 导出面板和 Unity 本地包。先将整个 ZIP 解压到固定位置。建议用 AE 工程副本和 Unity 空场景做第一次导入。
+# MotionBridge · AE → Unity 3D
 
-## 安装
+## Installation and first import
 
-1. **After Effects**　选择「文件 → 脚本 → 运行脚本文件…」，打开 `ae/FeshX_MotionBridge.jsx`。保留同目录的四个配套脚本。需要停靠面板时，按 [AE 面板说明](ae/README-Panel.md) 安装。
-2. **Unity**　在 Package Manager 中通过「＋」选择从磁盘安装，打开 `unity/Packages/com.feshx.motionbridge/package.json`。等待编译完成，在 Tools 菜单中找到 **FeshX MotionBridge**。Unity 会引用这个本地目录，安装后请保留它。
+Extract the entire ZIP to a permanent folder. For your first test, use a copy of the AE project and an empty Unity scene. Tested on Windows with After Effects 2024/2025 and Unity 6.3 LTS (6000.3.24f1, uGUI 2.0).
 
-测试环境为 Windows、After Effects 2024／2025 和 Unity 6.3 LTS（6000.3.24f1，uGUI 2.0）。
+1. **After Effects** — Choose **File → Scripts → Run Script File…** and open `ae/FeshX_MotionBridge.jsx`. Keep the four companion scripts beside it. To dock the panel, put the main script in `Scripts/ScriptUI Panels/` under the AE installation and its companions in a `MotionBridge/` subfolder there. Restart AE and open the panel from **Window**.
+2. **Unity** — In Package Manager, choose **+ → Install package from disk…** and select `unity/Packages/com.feshx.motionbridge/package.json`. Keep that folder in place. After compilation, choose **Tools → FeshX MotionBridge → Open Window · 打开窗口**.
+3. **Language** — Each panel remembers its own choice of **Auto / 自动**, **简体中文** or **English**. Auto uses the AE scripting locale or the system language reported by Unity. Chinese locales get Simplified Chinese, all others get English. Unity menu entries remain bilingual. Reimport to generate reports in the new language.
 
-## 将一段 3D 运动导入 Unity
+## Replay 3D motion · experimental
 
-1. 在 AE 中打开合成，设置工作区。先选一个只有一台活动透视相机、一个 3D 图层的短片段。切镜时分段导出。
-2. 在面板中刷新合成，选定图层范围和已有的输出文件夹。点击「导出工作区运动采样（实验）」，等待生成 `Motion-时间戳.json`。
-3. 把 JSON 放进 Unity 的 Assets，在 Project 窗口中选中它，执行「Tools → FeshX MotionBridge → 从选中的运动 JSON 创建变换层级」。
-4. 展开新层级。给图层的 RectTransform 添加 RawImage 并绑定同尺寸贴图。为导入的相机设置可见层和输出目标，再启用相机。避免让其他相机覆盖它。
-5. 进入 Play 模式查看运动。`MotionBridgeSamplePlayer.Seek(0)` 定位到工作区首帧，`Play(0)` 从头播放。这里使用相对帧号。
+1. In AE, set a short work area with one 3D layer and one active perspective camera throughout. Use square pixels. Split the export at camera cuts.
+2. Refresh the composition, choose a layer range and an existing writable output folder, then click **Sample work area motion (experimental)**.
+3. Copy the finished `Motion-*.json` into Unity's `Assets` folder. Drag it from Project to **Motion JSON** in section **01** and click **Create motion hierarchy**.
+4. Add a RawImage to each layer's RectTransform and assign a matching texture at the source dimensions. Set the imported camera's culling mask and output target, then enable it. Check that another camera does not draw over it.
+5. Enter Play mode. `MotionBridgeSamplePlayer` uses work-area-relative frame numbers. Call `Seek(0)` to inspect the first frame or `Play(0)` to play from there.
 
-运动 JSON 保存采样后的图层变换、透明度和相机参数。素材、效果、预合成之间的连接和按钮事件需要另行配置。复杂的镜头效果可以先在 AE 中局部烘焙。当前导出结果不含可编辑的原始缓动曲线。
+The JSON stores evaluated transforms, opacity and camera samples. Supply artwork, nested composition connections and effects separately. Bake complex effects locally in AE when needed. Source expressions and editable easing curves stay in AE.
 
-## 把静止帧接成可点击的菜单
+## Turn a frame into a clickable menu
 
-1. 在 AE 经典 3D 合成中停在目标帧。选中作为按钮的外层 3D 预合成，关闭折叠变换。外层使用普通混合，避免在外层添加蒙版、轨道遮罩或效果。
-2. 点击「导出分层交接帧（所选预合成为按钮）」。在 Unity 中执行「Tools → FeshX MotionBridge → 打开窗口」，选择含 `manifest.json` 的整个目录并导入。
-3. 把生成的 Prefab 放进场景，检查相机、EventSystem 和按钮点击区域。为 Button 的 On Click 绑定业务事件。
-4. 要和入场动画衔接，可提前载入菜单，在运动播放器的 `Completed` 事件或视频结束时切换到它。悬停动效、音效和跳转目的地由 Unity 工程控制。
+1. In a Classic 3D composition, move to the handoff frame. Use square pixels, no working color space and one active camera with depth of field off. Select the outer 3D precomps that should become buttons. Disable Collapse Transformations and use Normal blending. Keep masks, track mattes and effects off those outer layers.
+2. Click **Export layered handoff · Selected precomps as buttons**. In Unity section **02**, browse to the folder containing `manifest.json` and click **Import**.
+3. Place the generated prefab in the scene. Check the camera, EventSystem and hit areas. Bind each Button's **On Click** to the desired action.
+4. Preload the menu and reveal it on the player's `Completed` event or at the end of a video. Set hover effects, sounds and destinations in Unity.
 
-## 排查
+## Troubleshooting
 
-- **没有导出结果**　确认已选择可写目录和活动合成，检查 AE 的脚本文件写入权限。忽略未写完的 `.partial` 文件。
-- **Unity 中只有节点**　运动 JSON 需要另配贴图和相机。要导入带图的交接帧，请使用上面的分层导出入口。
-- **导入位置有偏差**　核对帧号、宽高比和相机。分层导入报告位于 Unity 工程的 `Logs/MotionBridge/`。
+- **No output** — Check the active composition, AE script file access and destination permissions. Skip incomplete `.partial` files.
+- **Empty hierarchy in Game view** — Bind textures and enable the imported camera. For a menu with artwork included, use the layered handoff.
+- **Misalignment** — Match the frame, aspect ratio and camera. Look in `Logs/MotionBridge/` in the Unity project for bundle import reports.
 
-[项目主页](https://github.com/FeshX/MotionBridge-AE-Unity-3D) · [问题反馈](https://github.com/FeshX/MotionBridge-AE-Unity-3D/issues)
+[Project](https://github.com/FeshX/MotionBridge-AE-Unity-3D) · [Report an issue](https://github.com/FeshX/MotionBridge-AE-Unity-3D/issues)

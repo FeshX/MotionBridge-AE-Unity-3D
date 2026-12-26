@@ -30,7 +30,7 @@ namespace FeshX.MotionBridge.Editor.Demo
 
                 if (string.IsNullOrEmpty(shell))
                 {
-                    Debug.LogError("[Demo] 需要 -mbShell 参数");
+                    Debug.LogError(MBText.T("[Demo] 需要 -mbShell 参数"));
                     EditorApplication.Exit(2);
                     return;
                 }
@@ -55,7 +55,7 @@ namespace FeshX.MotionBridge.Editor.Demo
             GameObject shellPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(shellPrefabPath);
             if (shellPrefab == null)
             {
-                throw new InvalidOperationException("找不到外壳 Prefab：" + shellPrefabPath);
+                throw new InvalidOperationException(MBText.T("找不到外壳 Prefab：") + shellPrefabPath);
             }
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -74,7 +74,7 @@ namespace FeshX.MotionBridge.Editor.Demo
             MotionBridgePlayback playback = shellInstance.GetComponentInChildren<MotionBridgePlayback>(true);
             if (playback == null)
             {
-                throw new InvalidOperationException("外壳 Prefab 中找不到 MotionBridgePlayback");
+                throw new InvalidOperationException(MBText.T("外壳 Prefab 中找不到 MotionBridgePlayback"));
             }
 
             Canvas controls = CreateControls(out Button replay, out Button skip, out Text status);
@@ -94,7 +94,7 @@ namespace FeshX.MotionBridge.Editor.Demo
                 new EditorBuildSettingsScene(scenePath, true)
             };
 
-            Debug.Log("[Demo] 场景已生成：" + scenePath
+            Debug.Log(MBText.T("[Demo] 场景已生成：") + scenePath
                       + "（controls canvas sortingOrder=" + controls.sortingOrder + "）");
         }
 

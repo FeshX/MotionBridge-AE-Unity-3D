@@ -25,7 +25,7 @@ namespace FeshX.MotionBridge.Editor.CLI
 
                 if (string.IsNullOrEmpty(bundle))
                 {
-                    Debug.LogError("[MotionBridge] 缺少 -mbBundle 参数");
+                    Debug.LogError(MBText.T("[MotionBridge] 缺少 -mbBundle 参数"));
                     EditorApplication.Exit(2);
                     return;
                 }

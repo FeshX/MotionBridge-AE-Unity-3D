@@ -60,7 +60,7 @@ namespace FeshX.MotionBridge.Editor.Build
             if (layeredHandoff && ordered.Count > 1 && !sortByDepth)
             {
                 diagnostics.Warn(DiagnosticCodes.UnsupportedFeature, "$.layers",
-                    "按钮平面不平行，当前使用 AE 图层列表排序。请核对重叠区域的遮挡和点击。");
+                    MBText.T("按钮平面不平行，当前使用 AE 图层列表排序。请核对重叠区域的遮挡和点击。"));
             }
             ordered.Sort((a, b) =>
             {
@@ -142,7 +142,7 @@ namespace FeshX.MotionBridge.Editor.Build
                     if (node == null)
                     {
                         diagnostics.Error(DiagnosticCodes.ImportFailed, "$.layers",
-                            "图层 \"" + layer.Id + "\" 生成失败");
+                            MBText.T("图层 \"") + layer.Id + MBText.T("\" 生成失败"));
                         return null;
                     }
 
@@ -216,7 +216,7 @@ namespace FeshX.MotionBridge.Editor.Build
 
                 if (saved == null)
                 {
-                    diagnostics.Error(DiagnosticCodes.ImportFailed, prefabPath, "保存 Prefab 失败");
+                    diagnostics.Error(DiagnosticCodes.ImportFailed, prefabPath, MBText.T("保存 Prefab 失败"));
                     return null;
                 }
 
@@ -251,7 +251,7 @@ namespace FeshX.MotionBridge.Editor.Build
             if (sprite == null)
             {
                 diagnostics.Error(DiagnosticCodes.ImportFailed, assetPath,
-                    "无法加载 handoff-overlay 参考帧 Sprite");
+                    MBText.T("无法加载 handoff-overlay 参考帧 Sprite"));
                 return;
             }
 
@@ -283,7 +283,7 @@ namespace FeshX.MotionBridge.Editor.Build
             if (framePaths == null || framePaths.Count != sequence.FrameCount)
             {
                 diagnostics.Error(DiagnosticCodes.ImportFailed, "$.transition.sequence",
-                    "复制后的序列帧数量与声明不一致");
+                    MBText.T("复制后的序列帧数量与声明不一致"));
                 return null;
             }
 
@@ -293,7 +293,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 if (string.IsNullOrEmpty(framePaths[i]))
                 {
                     diagnostics.Error(DiagnosticCodes.MissingAsset, "$.transition.sequence",
-                        "第 " + i + " 帧没有可用的导入结果");
+                        MBText.T("第 ") + i + MBText.T(" 帧没有可用的导入结果"));
                     return null;
                 }
 
@@ -301,7 +301,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 if (sprites[i] == null)
                 {
                     diagnostics.Error(DiagnosticCodes.ImportFailed, framePaths[i],
-                        "无法取得序列帧 Sprite");
+                        MBText.T("无法取得序列帧 Sprite"));
                     return null;
                 }
             }
@@ -542,7 +542,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 string spritePath;
                 if (!spriteAssetPaths.TryGetValue(layer.AssetId, out spritePath))
                 {
-                    diagnostics.Error(DiagnosticCodes.MissingAsset, "$.layers", "找不到资源 \"" + layer.AssetId + "\"");
+                    diagnostics.Error(DiagnosticCodes.MissingAsset, "$.layers", MBText.T("找不到资源 \"") + layer.AssetId + "\"");
                     UnityEngine.Object.DestroyImmediate(gameObject);
                     return null;
                 }
@@ -551,7 +551,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 if (sprite == null)
                 {
                     diagnostics.Error(DiagnosticCodes.ImportFailed, spritePath,
-                        "无法从导入结果中取得 Sprite；请确认导入设置为 Sprite (Single)");
+                        MBText.T("无法从导入结果中取得 Sprite；请确认导入设置为 Sprite (Single)"));
                     UnityEngine.Object.DestroyImmediate(gameObject);
                     return null;
                 }
@@ -613,7 +613,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 if (shader == null)
                 {
                     diagnostics.Warn(DiagnosticCodes.UnsupportedFeature, "$.layers[" + layer.Id + "].effectHints",
-                        "找不到 Fill Shader，图层将保留原始素材并使用 Unity 默认材质");
+                        MBText.T("找不到 Fill Shader，图层将保留原始素材并使用 Unity 默认材质"));
                     return;
                 }
 
@@ -656,7 +656,7 @@ namespace FeshX.MotionBridge.Editor.Build
                     if (layer.Tracks.Count > 0)
                     {
                         diagnostics.Warn(DiagnosticCodes.UnsupportedFeature, "$.layers",
-                            "3D 图层 \"" + layer.Id + "\" 的动画轨道尚未实现；本次只重建终态");
+                            MBText.T("3D 图层 \"") + layer.Id + MBText.T("\" 的动画轨道尚未实现；本次只重建终态"));
                     }
 
                     continue;
@@ -711,7 +711,7 @@ namespace FeshX.MotionBridge.Editor.Build
             if (bindings.Count == 0)
             {
                 diagnostics.Warn(DiagnosticCodes.BadSamples, "$.layers",
-                    "bundle 中没有任何动画轨道，生成的剪辑为空");
+                    MBText.T("bundle 中没有任何动画轨道，生成的剪辑为空"));
             }
             else
             {

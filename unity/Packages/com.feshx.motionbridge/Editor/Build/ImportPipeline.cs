@@ -47,7 +47,7 @@ namespace FeshX.MotionBridge.Editor.Build
 
             if (options == null || string.IsNullOrEmpty(options.BundlePath))
             {
-                result.Diagnostics.Error(DiagnosticCodes.ImportFailed, string.Empty, "未指定 bundle 路径");
+                result.Diagnostics.Error(DiagnosticCodes.ImportFailed, string.Empty, MBText.T("未指定 bundle 路径"));
                 return Finish(result, null);
             }
 
@@ -107,7 +107,7 @@ namespace FeshX.MotionBridge.Editor.Build
             {
                 if (!result.Diagnostics.HasErrors)
                 {
-                    result.Diagnostics.Error(DiagnosticCodes.ImportFailed, outputDirectory, "Prefab 生成失败");
+                    result.Diagnostics.Error(DiagnosticCodes.ImportFailed, outputDirectory, MBText.T("Prefab 生成失败"));
                 }
 
                 return Finish(result, manifest);
@@ -152,7 +152,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 if (string.IsNullOrEmpty(asset.AbsolutePath) || !File.Exists(asset.AbsolutePath))
                 {
                     diagnostics.Error(DiagnosticCodes.MissingAsset, "$.assets[" + i + "]",
-                        "资源文件不存在，无法复制：" + asset.Path);
+                        MBText.T("资源文件不存在，无法复制：") + asset.Path);
                     continue;
                 }
 
@@ -166,7 +166,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 }
                 catch (Exception exception)
                 {
-                    diagnostics.Error(DiagnosticCodes.ImportFailed, assetPath, "复制资源失败：" + exception.Message);
+                    diagnostics.Error(DiagnosticCodes.ImportFailed, assetPath, MBText.T("复制资源失败：") + exception.Message);
                     continue;
                 }
 
@@ -214,7 +214,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 !File.Exists(manifest.Reference.AbsolutePath))
             {
                 diagnostics.Error(DiagnosticCodes.MissingAsset, "$.reference.handoffImage",
-                    "handoff-overlay 要求存在可复制的参考帧");
+                    MBText.T("handoff-overlay 要求存在可复制的参考帧"));
                 return null;
             }
 
@@ -226,7 +226,7 @@ namespace FeshX.MotionBridge.Editor.Build
             catch (Exception exception)
             {
                 diagnostics.Error(DiagnosticCodes.ImportFailed, assetPath,
-                    "复制参考帧合成层失败：" + exception.Message);
+                    MBText.T("复制参考帧合成层失败：") + exception.Message);
                 return null;
             }
 
@@ -248,7 +248,7 @@ namespace FeshX.MotionBridge.Editor.Build
             {
                 if (!texture.LoadImage(File.ReadAllBytes(source)))
                 {
-                    throw new InvalidDataException("无法解码预乘 PNG：" + source);
+                    throw new InvalidDataException(MBText.T("无法解码预乘 PNG：") + source);
                 }
 
                 Color32[] pixels = texture.GetPixels32();
@@ -284,7 +284,7 @@ namespace FeshX.MotionBridge.Editor.Build
             TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
             if (importer == null)
             {
-                diagnostics.Error(DiagnosticCodes.ImportFailed, assetPath, "无法取得 TextureImporter");
+                diagnostics.Error(DiagnosticCodes.ImportFailed, assetPath, MBText.T("无法取得 TextureImporter"));
                 return;
             }
 
@@ -322,7 +322,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 if (string.IsNullOrEmpty(source) || !File.Exists(source))
                 {
                     diagnostics.Error(DiagnosticCodes.MissingAsset, "$.transition.sequence",
-                        "序列第 " + i + " 帧不存在，无法复制");
+                        MBText.T("序列第 ") + i + MBText.T(" 帧不存在，无法复制"));
                     paths.Add(null);
                     continue;
                 }
@@ -334,7 +334,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 }
                 catch (Exception exception)
                 {
-                    diagnostics.Error(DiagnosticCodes.ImportFailed, assetPath, "复制序列帧失败：" + exception.Message);
+                    diagnostics.Error(DiagnosticCodes.ImportFailed, assetPath, MBText.T("复制序列帧失败：") + exception.Message);
                     paths.Add(null);
                     continue;
                 }
@@ -375,7 +375,7 @@ namespace FeshX.MotionBridge.Editor.Build
             GameObject subtree = AssetDatabase.LoadAssetAtPath<GameObject>(built.PrefabPath);
             if (subtree == null)
             {
-                diagnostics.Error(DiagnosticCodes.ImportFailed, built.PrefabPath, "无法加载生成的子树 Prefab");
+                diagnostics.Error(DiagnosticCodes.ImportFailed, built.PrefabPath, MBText.T("无法加载生成的子树 Prefab"));
                 return null;
             }
 
@@ -413,7 +413,7 @@ namespace FeshX.MotionBridge.Editor.Build
             GameObject subtree = AssetDatabase.LoadAssetAtPath<GameObject>(built.PrefabPath);
             if (subtree == null)
             {
-                diagnostics.Error(DiagnosticCodes.ImportFailed, built.PrefabPath, "无法加载最新生成子树 Prefab");
+                diagnostics.Error(DiagnosticCodes.ImportFailed, built.PrefabPath, MBText.T("无法加载最新生成子树 Prefab"));
                 return shellPath;
             }
 
@@ -425,7 +425,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 if (component == null)
                 {
                     diagnostics.Error(DiagnosticCodes.ImportFailed, shellPath,
-                        "现有外壳缺少 MotionBridgeShell，无法自动挂载最新生成子树");
+                        MBText.T("现有外壳缺少 MotionBridgeShell，无法自动挂载最新生成子树"));
                     return shellPath;
                 }
 
@@ -446,13 +446,13 @@ namespace FeshX.MotionBridge.Editor.Build
                 instance.transform.SetParent(shell.transform, false);
                 PrefabUtility.SaveAsPrefabAsset(shell, shellPath);
                 diagnostics.Info(DiagnosticCodes.ImportFailed, shellPath,
-                    "外壳已自动切换到本次最新生成子树，保留外壳根节点上的业务组件和回调");
+                    MBText.T("外壳已自动切换到本次最新生成子树，保留外壳根节点上的业务组件和回调"));
                 return shellPath;
             }
             catch (Exception exception)
             {
                 diagnostics.Error(DiagnosticCodes.ImportFailed, shellPath,
-                    "更新现有外壳失败：" + exception.Message);
+                    MBText.T("更新现有外壳失败：") + exception.Message);
                 return shellPath;
             }
             finally
@@ -470,7 +470,7 @@ namespace FeshX.MotionBridge.Editor.Build
             if (prefab == null)
             {
                 result.Diagnostics.Warn(DiagnosticCodes.ReferenceMismatch, built.PrefabPath,
-                    "无法加载生成的 Prefab，跳过参考帧比对");
+                    MBText.T("无法加载生成的 Prefab，跳过参考帧比对"));
                 return;
             }
 
@@ -487,7 +487,7 @@ namespace FeshX.MotionBridge.Editor.Build
             catch (Exception exception)
             {
                 result.Diagnostics.Warn(DiagnosticCodes.ReferenceMismatch, "$.reference",
-                    "参考帧比对抛出异常，已跳过：" + exception.Message);
+                    MBText.T("参考帧比对抛出异常，已跳过：") + exception.Message);
                 return;
             }
 
@@ -497,12 +497,12 @@ namespace FeshX.MotionBridge.Editor.Build
             {
                 // 没有图形设备（例如 -nographics）时降级为警告，不让导入失败。
                 result.Diagnostics.Warn(DiagnosticCodes.ReferenceMismatch, "$.reference",
-                    "无法渲染终态画面，参考帧比对已跳过：" + comparison.Error);
+                    MBText.T("无法渲染终态画面，参考帧比对已跳过：") + comparison.Error);
                 return;
             }
 
             string metrics = string.Format(CultureInfo.InvariantCulture,
-                "参考帧比对：平均通道误差 {0:0.00}/255，99% 分位 {1:0}/255，最大 {2}/255，超阈值像素 {3:0.000}%（阈值 平均≤{4:0.#}、99%≤{5:0.#}）",
+                MBText.T("参考帧比对：平均通道误差 {0:0.00}/255，99% 分位 {1:0}/255，最大 {2}/255，超阈值像素 {3:0.000}%（阈值 平均≤{4:0.#}、99%≤{5:0.#}）"),
                 comparison.MeanChannelError,
                 comparison.P99ChannelError,
                 comparison.MaxChannelError,
@@ -517,7 +517,7 @@ namespace FeshX.MotionBridge.Editor.Build
             else
             {
                 result.Diagnostics.Warn(DiagnosticCodes.ReferenceMismatch, "$.reference",
-                    metrics + "；超过阈值，交接处可能出现可见跳变，请检查坐标/色彩设置");
+                    metrics + MBText.T("；超过阈值，交接处可能出现可见跳变，请检查坐标/色彩设置"));
             }
         }
 
@@ -545,7 +545,7 @@ namespace FeshX.MotionBridge.Editor.Build
             if (prefab == null)
             {
                 result.Diagnostics.Warn(DiagnosticCodes.AccuracyMismatch, built.PrefabPath,
-                    "无法加载生成的 Prefab，跳过 AE/Unity 角点校验");
+                    MBText.T("无法加载生成的 Prefab，跳过 AE/Unity 角点校验"));
                 return;
             }
 
@@ -557,7 +557,7 @@ namespace FeshX.MotionBridge.Editor.Build
             catch (Exception exception)
             {
                 result.Diagnostics.Warn(DiagnosticCodes.AccuracyMismatch, "$.accuracy",
-                    "AE/Unity 角点校验抛出异常，已跳过：" + exception.Message);
+                    MBText.T("AE/Unity 角点校验抛出异常，已跳过：") + exception.Message);
                 return;
             }
 
@@ -565,12 +565,12 @@ namespace FeshX.MotionBridge.Editor.Build
             if (!comparison.Available)
             {
                 result.Diagnostics.Warn(DiagnosticCodes.AccuracyMismatch, "$.accuracy",
-                    "AE/Unity 角点校验无法完成：" + comparison.Error);
+                    MBText.T("AE/Unity 角点校验无法完成：") + comparison.Error);
                 return;
             }
 
             string metrics = string.Format(CultureInfo.InvariantCulture,
-                "AE/Unity 角点误差：图层 {0}，角点 {1}，平均 {2:0.###}px，RMS {3:0.###}px，P99 {4:0.###}px，最大 {5:0.###}px（目标 平均≤{6:0.###}、P99≤{7:0.###}）",
+                MBText.T("AE/Unity 角点误差：图层 {0}，角点 {1}，平均 {2:0.######}px，RMS {3:0.######}px，P99 {4:0.######}px，最大 {5:0.######}px（目标 平均≤{6:0.######}、P99≤{7:0.######}）"),
                 comparison.ComparedLayers,
                 comparison.ComparedCorners,
                 comparison.MeanPixelError,
@@ -682,7 +682,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 if (comparison == null)
                 {
                     json.Append("    \"rendered\": false,\n");
-                    json.Append("    \"error\": ").Append(Quote("未执行比对")).Append("\n");
+                    json.Append("    \"error\": ").Append(Quote(MBText.T("未执行比对"))).Append("\n");
                 }
                 else
                 {
@@ -767,7 +767,7 @@ namespace FeshX.MotionBridge.Editor.Build
             }
             catch (Exception exception)
             {
-                Debug.LogError("写入导入报告失败：" + exception.Message);
+                Debug.LogError(MBText.T("写入导入报告失败：") + exception.Message);
                 return null;
             }
 

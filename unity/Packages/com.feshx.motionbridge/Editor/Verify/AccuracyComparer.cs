@@ -58,7 +58,7 @@ namespace FeshX.MotionBridge.Editor.Verify
             AccuracyComparison result = new AccuracyComparison();
             if (prefab == null || manifest == null || manifest.Composition == null)
             {
-                result.Error = "Prefab 或 bundle 为空";
+                result.Error = MBText.T("Prefab 或 bundle 为空");
                 return result;
             }
 
@@ -79,13 +79,13 @@ namespace FeshX.MotionBridge.Editor.Verify
 
             if (expectedLayers.Count == 0)
             {
-                result.Error = "bundle 没有 AE 屏幕角点真值";
+                result.Error = MBText.T("bundle 没有 AE 屏幕角点真值");
                 return result;
             }
 
             if (manifest.Camera == null)
             {
-                result.Error = "角点真值需要透视相机";
+                result.Error = MBText.T("角点真值需要透视相机");
                 return result;
             }
 
@@ -96,7 +96,7 @@ namespace FeshX.MotionBridge.Editor.Verify
                 Camera camera = instance.GetComponentInChildren<Camera>(true);
                 if (camera == null)
                 {
-                    result.Error = "Prefab 没有可用相机";
+                    result.Error = MBText.T("Prefab 没有可用相机");
                     return result;
                 }
 
@@ -134,7 +134,7 @@ namespace FeshX.MotionBridge.Editor.Verify
 
             if (errors.Count == 0)
             {
-                result.Error = "没有成功比较的角点";
+                result.Error = MBText.T("没有成功比较的角点");
                 return result;
             }
 
@@ -178,7 +178,7 @@ namespace FeshX.MotionBridge.Editor.Verify
             MotionBridgeNode node = FindNode(nodes, layer.Id);
             if (node == null || !(node.transform is RectTransform))
             {
-                result.Error = "找不到 Unity 图层节点";
+                result.Error = MBText.T("找不到 Unity 图层节点");
                 return result;
             }
 
@@ -187,7 +187,7 @@ namespace FeshX.MotionBridge.Editor.Verify
                 layer.Anchor == null || layer.Anchor.Length != 2 ||
                 layer.AeScreenCorners == null || layer.AeScreenCorners.Length != 8)
             {
-                result.Error = "角点真值或图层矩形字段不完整";
+                result.Error = MBText.T("角点真值或图层矩形字段不完整");
                 return result;
             }
 
@@ -203,7 +203,7 @@ namespace FeshX.MotionBridge.Editor.Verify
                 Vector3 viewport = camera.WorldToViewportPoint(worldCorners[cornerOrder[i]]);
                 if (!(viewport.z >= camera.nearClipPlane && viewport.z <= camera.farClipPlane))
                 {
-                    result.Error = "图层角点超出相机裁剪范围";
+                    result.Error = MBText.T("图层角点超出相机裁剪范围");
                     continue;
                 }
 

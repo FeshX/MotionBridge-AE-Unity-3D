@@ -44,7 +44,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (string.IsNullOrEmpty(bundleDirectory))
             {
-                diagnostics.Error(DiagnosticCodes.MissingAsset, string.Empty, "未指定 bundle 目录");
+                diagnostics.Error(DiagnosticCodes.MissingAsset, string.Empty, MBText.T("未指定 bundle 目录"));
                 return null;
             }
 
@@ -55,20 +55,20 @@ namespace FeshX.MotionBridge.Editor.Bundle
             }
             catch (Exception exception)
             {
-                diagnostics.Error(DiagnosticCodes.MissingAsset, string.Empty, "bundle 路径非法：" + exception.Message);
+                diagnostics.Error(DiagnosticCodes.MissingAsset, string.Empty, MBText.T("bundle 路径非法：") + exception.Message);
                 return null;
             }
 
             if (!Directory.Exists(rootDirectory))
             {
-                diagnostics.Error(DiagnosticCodes.MissingAsset, string.Empty, "bundle 目录不存在：" + rootDirectory);
+                diagnostics.Error(DiagnosticCodes.MissingAsset, string.Empty, MBText.T("bundle 目录不存在：") + rootDirectory);
                 return null;
             }
 
             string manifestPath = Path.Combine(rootDirectory, "manifest.json");
             if (!File.Exists(manifestPath))
             {
-                diagnostics.Error(DiagnosticCodes.MissingAsset, string.Empty, "bundle 根目录缺少 manifest.json");
+                diagnostics.Error(DiagnosticCodes.MissingAsset, string.Empty, MBText.T("bundle 根目录缺少 manifest.json"));
                 return null;
             }
 
@@ -82,7 +82,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             }
             catch (Exception exception)
             {
-                diagnostics.Error(DiagnosticCodes.BadJson, string.Empty, "读取 manifest.json 失败：" + exception.Message);
+                diagnostics.Error(DiagnosticCodes.BadJson, string.Empty, MBText.T("读取 manifest.json 失败：") + exception.Message);
                 return null;
             }
 
@@ -101,7 +101,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (!root.IsObject)
             {
-                diagnostics.Error(DiagnosticCodes.BadJson, "$", "manifest 根节点必须是对象");
+                diagnostics.Error(DiagnosticCodes.BadJson, "$", MBText.T("manifest 根节点必须是对象"));
                 return null;
             }
 
@@ -120,7 +120,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (format != FormatName)
             {
                 diagnostics.Error(DiagnosticCodes.BadFormat, "$.format",
-                    "未知的格式标识 \"" + format + "\"，期望 \"" + FormatName + "\"");
+                    MBText.T("未知的格式标识 \"") + format + MBText.T("\"，期望 \"") + FormatName + "\"");
                 return null;
             }
 
@@ -139,7 +139,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (sampling != "linear" && sampling != "hold")
                 {
                     diagnostics.Error(DiagnosticCodes.WrongType, "$.samplingInterpolation",
-                        "采样插值只允许 \"linear\" 或 \"hold\"，实际为 \"" + sampling + "\"");
+                        MBText.T("采样插值只允许 \"linear\" 或 \"hold\"，实际为 \"") + sampling + "\"");
                 }
                 else
                 {
@@ -191,7 +191,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 major < 0 || minor < 0)
             {
                 diagnostics.Error(DiagnosticCodes.WrongType, "$.version",
-                    "版本必须形如 \"major.minor\"，实际为 \"" + version + "\"");
+                    MBText.T("版本必须形如 \"major.minor\"，实际为 \"") + version + "\"");
                 return false;
             }
 
@@ -201,14 +201,14 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (major != SupportedMajor)
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedMajor, "$.version",
-                    "不支持的主版本 " + major + "，当前实现只支持 " + SupportedMajor + ".*");
+                    MBText.T("不支持的主版本 ") + major + MBText.T("，当前实现只支持 ") + SupportedMajor + ".*");
                 return false;
             }
 
             if (minor > 0)
             {
                 diagnostics.Warn(DiagnosticCodes.NewerMinor, "$.version",
-                    "bundle 的次版本 " + minor + " 高于当前实现的 0；未知的可选字段会被忽略，未知的必需能力会导致导入失败");
+                    MBText.T("bundle 的次版本 ") + minor + MBText.T(" 高于当前实现的 0；未知的可选字段会被忽略，未知的必需能力会导致导入失败"));
             }
 
             return true;
@@ -240,7 +240,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 if (composition.FpsNumerator <= 0 || composition.FpsDenominator <= 0)
                 {
-                    diagnostics.Error(DiagnosticCodes.BadNumber, fpsNode.Path, "帧率的分子与分母都必须大于 0");
+                    diagnostics.Error(DiagnosticCodes.BadNumber, fpsNode.Path, MBText.T("帧率的分子与分母都必须大于 0"));
                 }
             }
 
@@ -255,7 +255,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!(composition.RangeStartSeconds < composition.RangeEndSeconds))
                 {
                     diagnostics.Error(DiagnosticCodes.BadNumber, path + ".rangeSeconds",
-                        "导出区间必须满足 start < end");
+                        MBText.T("导出区间必须满足 start < end"));
                 }
             }
 
@@ -268,12 +268,12 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 composition.HandoffSeconds > composition.RangeEndSeconds)
             {
                 diagnostics.Error(DiagnosticCodes.BadNumber, path + ".handoffSeconds",
-                    "交接时间必须落在导出区间内");
+                    MBText.T("交接时间必须落在导出区间内"));
             }
 
             if (composition.Width <= 0 || composition.Height <= 0)
             {
-                diagnostics.Error(DiagnosticCodes.BadNumber, path, "合成尺寸必须大于 0");
+                diagnostics.Error(DiagnosticCodes.BadNumber, path, MBText.T("合成尺寸必须大于 0"));
             }
 
             return composition;
@@ -296,7 +296,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 if (!node.IsObject)
                 {
-                    diagnostics.Error(DiagnosticCodes.WrongType, path, "assets 的元素必须是对象");
+                    diagnostics.Error(DiagnosticCodes.WrongType, path, MBText.T("assets 的元素必须是对象"));
                     continue;
                 }
 
@@ -308,7 +308,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 if (!seen.Add(asset.Id))
                 {
-                    diagnostics.Error(DiagnosticCodes.DuplicateId, path + ".id", "重复的资源 ID \"" + asset.Id + "\"");
+                    diagnostics.Error(DiagnosticCodes.DuplicateId, path + ".id", MBText.T("重复的资源 ID \"") + asset.Id + "\"");
                     continue;
                 }
 
@@ -326,7 +326,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (asset.Kind != "png")
                 {
                     diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path + ".kind",
-                        "本实现只支持 png 资源，实际为 \"" + asset.Kind + "\"");
+                        MBText.T("本实现只支持 png 资源，实际为 \"") + asset.Kind + "\"");
                 }
 
                 asset.Width = ReadRequiredNumber(node, "width", path, diagnostics);
@@ -350,7 +350,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (alpha != "straight" && alpha != BlackPremultipliedAlpha)
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, node.Path + ".alpha",
-                    "PNG 的 alpha 只支持 straight 或 premultiplied-black，实际为 " + alpha);
+                    MBText.T("PNG 的 alpha 只支持 straight 或 premultiplied-black，实际为 ") + alpha);
             }
 
             return alpha;
@@ -362,7 +362,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             string reason;
             if (!IsSafeRelativePath(asset.Path, out normalized, out reason))
             {
-                diagnostics.Error(DiagnosticCodes.UnsafePath, path + ".path", "资源路径非法：" + reason);
+                diagnostics.Error(DiagnosticCodes.UnsafePath, path + ".path", MBText.T("资源路径非法：") + reason);
                 return;
             }
 
@@ -370,7 +370,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             string rootWithSeparator = rootDirectory.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             if (!absolute.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
             {
-                diagnostics.Error(DiagnosticCodes.UnsafePath, path + ".path", "资源路径越出 bundle 根目录");
+                diagnostics.Error(DiagnosticCodes.UnsafePath, path + ".path", MBText.T("资源路径越出 bundle 根目录"));
                 return;
             }
 
@@ -378,7 +378,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (!File.Exists(absolute))
             {
-                diagnostics.Error(DiagnosticCodes.MissingAsset, path + ".path", "资源文件不存在：" + normalized);
+                diagnostics.Error(DiagnosticCodes.MissingAsset, path + ".path", MBText.T("资源文件不存在：") + normalized);
                 return;
             }
 
@@ -388,7 +388,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             string error;
             if (!PngHeader.TryRead(absolute, out width, out height, out colorType, out error))
             {
-                diagnostics.Error(DiagnosticCodes.AssetMismatch, path, "无法读取 PNG：" + error);
+                diagnostics.Error(DiagnosticCodes.AssetMismatch, path, MBText.T("无法读取 PNG：") + error);
                 return;
             }
 
@@ -396,14 +396,14 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 diagnostics.Error(DiagnosticCodes.AssetMismatch, path,
                     string.Format(CultureInfo.InvariantCulture,
-                        "资源声明尺寸 {0}x{1} 与 PNG 实际尺寸 {2}x{3} 不一致",
+                        MBText.T("资源声明尺寸 {0}x{1} 与 PNG 实际尺寸 {2}x{3} 不一致"),
                         asset.Width, asset.Height, width, height));
             }
 
             if (colorType != 6 && colorType != 4)
             {
                 diagnostics.Warn(DiagnosticCodes.AssetMismatch, path,
-                    "PNG 色彩类型为 " + colorType + "（不含 alpha 通道），仅在不透明层上使用");
+                    MBText.T("PNG 色彩类型为 ") + colorType + MBText.T("（不含 alpha 通道），仅在不透明层上使用"));
             }
 
             if (!string.IsNullOrEmpty(asset.Sha256))
@@ -412,7 +412,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!string.Equals(actual, asset.Sha256, StringComparison.OrdinalIgnoreCase))
                 {
                     diagnostics.Error(DiagnosticCodes.AssetMismatch, path + ".sha256",
-                        "资源哈希不匹配：声明 " + asset.Sha256 + "，实际 " + actual);
+                        MBText.T("资源哈希不匹配：声明 ") + asset.Sha256 + MBText.T("，实际 ") + actual);
                 }
             }
         }
@@ -427,7 +427,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (array.Elements.Count == 0)
             {
-                diagnostics.Error(DiagnosticCodes.MissingField, array.Path, "layers 不能为空");
+                diagnostics.Error(DiagnosticCodes.MissingField, array.Path, MBText.T("layers 不能为空"));
                 return;
             }
 
@@ -441,7 +441,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 if (!node.IsObject)
                 {
-                    diagnostics.Error(DiagnosticCodes.WrongType, path, "layers 的元素必须是对象");
+                    diagnostics.Error(DiagnosticCodes.WrongType, path, MBText.T("layers 的元素必须是对象"));
                     continue;
                 }
 
@@ -454,7 +454,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 if (!seenIds.Add(layer.Id))
                 {
-                    diagnostics.Error(DiagnosticCodes.DuplicateId, path + ".id", "重复的图层 ID \"" + layer.Id + "\"");
+                    diagnostics.Error(DiagnosticCodes.DuplicateId, path + ".id", MBText.T("重复的图层 ID \"") + layer.Id + "\"");
                     continue;
                 }
 
@@ -466,7 +466,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (TryGetString(node, "parentId", path, diagnostics, false, out layer.ParentId))
                 {
                     diagnostics.Error(DiagnosticCodes.ParentUnsupported, path + ".parentId",
-                        "V1 只支持根级图层，parentId 必须为 null（实际为 \"" + layer.ParentId + "\"）");
+                        MBText.T("V1 只支持根级图层，parentId 必须为 null（实际为 \"") + layer.ParentId + "\"）");
                 }
 
                 double order;
@@ -476,12 +476,12 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     if (order < 1 || Math.Abs(order - layer.OrderTopFirst) > Tolerance)
                     {
                         diagnostics.Error(DiagnosticCodes.BadNumber, path + ".orderTopFirst",
-                            "层序必须是从 1 开始的整数");
+                            MBText.T("层序必须是从 1 开始的整数"));
                     }
                     else if (!seenOrders.Add(layer.OrderTopFirst))
                     {
                         diagnostics.Error(DiagnosticCodes.DuplicateOrder, path + ".orderTopFirst",
-                            "层序 " + layer.OrderTopFirst + " 重复");
+                            MBText.T("层序 ") + layer.OrderTopFirst + MBText.T(" 重复"));
                     }
                 }
 
@@ -492,7 +492,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     if (role != "button" && role != "layer" && role != "group")
                     {
                         diagnostics.Warn(DiagnosticCodes.WrongType, path + ".role",
-                            "未知的 role \"" + role + "\"，按普通图层处理");
+                            MBText.T("未知的 role \"") + role + MBText.T("\"，按普通图层处理"));
                         layer.Role = "layer";
                     }
                 }
@@ -506,13 +506,13 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     if (asset == null)
                     {
                         diagnostics.Error(DiagnosticCodes.MissingReference, path + ".assetId",
-                            "引用的资源 \"" + layer.AssetId + "\" 不存在");
+                            MBText.T("引用的资源 \"") + layer.AssetId + MBText.T("\" 不存在"));
                     }
                 }
                 else if (layer.Role != "group")
                 {
                     diagnostics.Error(DiagnosticCodes.MissingField, path + ".assetId",
-                        "非分组图层必须引用资源");
+                        MBText.T("非分组图层必须引用资源"));
                 }
 
                 layer.InSeconds = manifest.Composition != null ? manifest.Composition.RangeStartSeconds : 0d;
@@ -522,7 +522,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 if (!(layer.InSeconds < layer.OutSeconds))
                 {
-                    diagnostics.Error(DiagnosticCodes.BadNumber, path, "图层的 in/out 必须满足 in < out");
+                    diagnostics.Error(DiagnosticCodes.BadNumber, path, MBText.T("图层的 in/out 必须满足 in < out"));
                 }
 
                 double[] rect;
@@ -532,14 +532,14 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     if (rect[2] <= 0 || rect[3] <= 0)
                     {
                         diagnostics.Error(DiagnosticCodes.BadNumber, path + ".localImageRect",
-                            "裁切矩形的宽高必须大于 0");
+                            MBText.T("裁切矩形的宽高必须大于 0"));
                     }
                     else if (asset != null &&
                              (Math.Abs(rect[2] - asset.Width) > Tolerance || Math.Abs(rect[3] - asset.Height) > Tolerance))
                     {
                         diagnostics.Error(DiagnosticCodes.AssetMismatch, path + ".localImageRect",
                             string.Format(CultureInfo.InvariantCulture,
-                                "裁切矩形 {0}x{1} 必须与资源尺寸 {2}x{3} 一致；安全边距应计入裁切矩形本身",
+                                MBText.T("裁切矩形 {0}x{1} 必须与资源尺寸 {2}x{3} 一致；安全边距应计入裁切矩形本身"),
                                 rect[2], rect[3], asset.Width, asset.Height));
                     }
                 }
@@ -559,7 +559,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                             anchor[1] < top - Tolerance || anchor[1] > top + h + Tolerance)
                         {
                             diagnostics.Warn(DiagnosticCodes.BadNumber, path + ".anchor",
-                                "锚点落在裁切矩形之外，pivot 会超出 0..1（允许，但请确认是设计意图）");
+                                MBText.T("锚点落在裁切矩形之外，pivot 会超出 0..1（允许，但请确认是设计意图）"));
                         }
                     }
                 }
@@ -578,7 +578,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (manifest.Layers[i].OrderTopFirst < 1 || manifest.Layers[i].OrderTopFirst > manifest.Layers.Count)
                 {
                     diagnostics.Error(DiagnosticCodes.BadNumber, "$.layers[" + i + "].orderTopFirst",
-                        "层序必须落在 1.." + manifest.Layers.Count + " 之间");
+                        MBText.T("层序必须落在 1..") + manifest.Layers.Count + MBText.T(" 之间"));
                 }
             }
         }
@@ -602,13 +602,13 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (snapshot.ScalePercent != null &&
                 (Math.Abs(snapshot.ScalePercent[0]) < Tolerance || Math.Abs(snapshot.ScalePercent[1]) < Tolerance))
             {
-                diagnostics.Error(DiagnosticCodes.BadNumber, snapshotPath + ".scalePercent", "缩放不能为 0");
+                diagnostics.Error(DiagnosticCodes.BadNumber, snapshotPath + ".scalePercent", MBText.T("缩放不能为 0"));
             }
 
             if (snapshot.OpacityPercent < 0d || snapshot.OpacityPercent > 100d)
             {
                 diagnostics.Error(DiagnosticCodes.BadNumber, snapshotPath + ".opacityPercent",
-                    "不透明度必须在 0..100 之间");
+                    MBText.T("不透明度必须在 0..100 之间"));
             }
 
             return snapshot;
@@ -637,7 +637,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             else
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path + ".outputMode",
-                    "未知的输出策略 \"" + mode + "\"");
+                    MBText.T("未知的输出策略 \"") + mode + "\"");
             }
 
             if (layer.OutputMode == "native_3d_plane")
@@ -665,7 +665,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 JsonValue node = array.Elements[i];
                 if (!node.IsObject)
                 {
-                    diagnostics.Error(DiagnosticCodes.WrongType, node.Path, "effectHints 的元素必须是对象");
+                    diagnostics.Error(DiagnosticCodes.WrongType, node.Path, MBText.T("effectHints 的元素必须是对象"));
                     continue;
                 }
 
@@ -680,7 +680,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     string.IsNullOrEmpty(hint.MatchName))
                 {
                     diagnostics.Warn(DiagnosticCodes.WrongType, node.Path,
-                        "空的 effectHints 项已忽略");
+                        MBText.T("空的 effectHints 项已忽略"));
                     continue;
                 }
 
@@ -707,7 +707,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (double.IsNaN(corners[i]) || double.IsInfinity(corners[i]))
                 {
                     diagnostics.Error(DiagnosticCodes.BadNumber, path + ".aeScreenCorners",
-                        "AE 屏幕角点必须是有限数值");
+                        MBText.T("AE 屏幕角点必须是有限数值"));
                     return;
                 }
             }
@@ -739,7 +739,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (!IsSupported3DBasis(transform.BasisX, transform.BasisY, transform.BasisZ))
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, transformPath,
-                    "3D 仿射基包含零缩放、剪切或镜像，当前无法安全还原为 Unity TRS");
+                    MBText.T("3D 仿射基包含零缩放、剪切或镜像，当前无法安全还原为 Unity TRS"));
                 return;
             }
 
@@ -759,7 +759,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 JsonValue sampleNode = samples.Elements[i];
                 if (!sampleNode.IsObject)
                 {
-                    diagnostics.Error(DiagnosticCodes.WrongType, sampleNode.Path, "3D 采样必须是对象");
+                    diagnostics.Error(DiagnosticCodes.WrongType, sampleNode.Path, MBText.T("3D 采样必须是对象"));
                     continue;
                 }
 
@@ -780,7 +780,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!IsSupported3DBasis(sample.BasisX, sample.BasisY, sample.BasisZ))
                 {
                     diagnostics.Error(DiagnosticCodes.UnsupportedFeature, sampleNode.Path,
-                        "3D 采样包含零缩放、剪切或镜像，当前无法安全还原");
+                        MBText.T("3D 采样包含零缩放、剪切或镜像，当前无法安全还原"));
                     continue;
                 }
 
@@ -795,7 +795,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (!ordered)
             {
-                diagnostics.Error(DiagnosticCodes.BadSamples, samples.Path, "3D 采样时间必须严格递增");
+                diagnostics.Error(DiagnosticCodes.BadSamples, samples.Path, MBText.T("3D 采样时间必须严格递增"));
             }
         }
 
@@ -838,7 +838,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (camera.Type != "single-node" && camera.Type != "two-node")
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path + ".type",
-                    "未知的相机类型 \"" + camera.Type + "\"");
+                    MBText.T("未知的相机类型 \"") + camera.Type + "\"");
             }
 
             if (!TryGetNumberArray(node, "position", path, diagnostics, true, 3, out camera.Position))
@@ -849,7 +849,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             camera.Zoom = ReadRequiredNumber(node, "zoom", path, diagnostics);
             if (camera.Zoom <= 0d)
             {
-                diagnostics.Error(DiagnosticCodes.BadNumber, path + ".zoom", "相机 zoom 必须大于 0");
+                diagnostics.Error(DiagnosticCodes.BadNumber, path + ".zoom", MBText.T("相机 zoom 必须大于 0"));
             }
 
             double[] target;
@@ -885,7 +885,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     Math.Abs(Dot3(camera.BasisZ, camera.BasisZ) - 1d) > 1e-4))
                 {
                     diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path,
-                        "相机世界基必须是单位正交基；缩放、镜像、剪切或退化的相机尚不支持");
+                        MBText.T("相机世界基必须是单位正交基；缩放、镜像、剪切或退化的相机尚不支持"));
                 }
             }
 
@@ -895,7 +895,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (!hasBasis && (camera.HasRotation || camera.Type == "two-node" || camera.TargetPoint != null))
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path,
-                    "缺少世界基向量时只支持默认朝向的单节点相机");
+                    MBText.T("缺少世界基向量时只支持默认朝向的单节点相机"));
             }
 
             manifest.Camera = camera;
@@ -918,7 +918,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 if (!node.IsObject)
                 {
-                    diagnostics.Error(DiagnosticCodes.WrongType, trackPath, "tracks 的元素必须是对象");
+                    diagnostics.Error(DiagnosticCodes.WrongType, trackPath, MBText.T("tracks 的元素必须是对象"));
                     continue;
                 }
 
@@ -931,14 +931,14 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!IsSupported(SupportedTrackProperties, track.Property))
                 {
                     diagnostics.Error(DiagnosticCodes.UnknownTrack, trackPath + ".property",
-                        "不支持的动画属性 \"" + track.Property + "\"");
+                        MBText.T("不支持的动画属性 \"") + track.Property + "\"");
                     continue;
                 }
 
                 if (!seen.Add(track.Property))
                 {
                     diagnostics.Error(DiagnosticCodes.DuplicateId, trackPath + ".property",
-                        "同一图层上重复的动画属性 \"" + track.Property + "\"");
+                        MBText.T("同一图层上重复的动画属性 \"") + track.Property + "\"");
                     continue;
                 }
 
@@ -951,7 +951,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!IsSupported(SupportedInterpolations, track.Interpolation))
                 {
                     diagnostics.Error(DiagnosticCodes.UnknownTrack, trackPath + ".interpolation",
-                        "不支持的插值方式 \"" + track.Interpolation + "\"");
+                        MBText.T("不支持的插值方式 \"") + track.Interpolation + "\"");
                 }
 
                 JsonValue samples;
@@ -962,7 +962,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 if (samples.Elements.Count == 0)
                 {
-                    diagnostics.Error(DiagnosticCodes.BadSamples, samples.Path, "采样数组不能为空");
+                    diagnostics.Error(DiagnosticCodes.BadSamples, samples.Path, MBText.T("采样数组不能为空"));
                     continue;
                 }
 
@@ -974,7 +974,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     JsonValue sampleNode = samples.Elements[k];
                     if (!sampleNode.IsObject)
                     {
-                        diagnostics.Error(DiagnosticCodes.WrongType, sampleNode.Path, "采样必须是对象");
+                        diagnostics.Error(DiagnosticCodes.WrongType, sampleNode.Path, MBText.T("采样必须是对象"));
                         continue;
                     }
 
@@ -1004,14 +1004,14 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     {
                         diagnostics.Warn(DiagnosticCodes.BadSamples, sampleNode.Path,
                             string.Format(CultureInfo.InvariantCulture,
-                                "采样时间 {0} 超出图层的可见区间 [{1}, {2}]",
+                                MBText.T("采样时间 {0} 超出图层的可见区间 [{1}, {2}]"),
                                 sample.Time, layer.InSeconds, layer.OutSeconds));
                     }
                 }
 
                 if (!ordered)
                 {
-                    diagnostics.Error(DiagnosticCodes.BadSamples, samples.Path, "采样时间必须严格递增");
+                    diagnostics.Error(DiagnosticCodes.BadSamples, samples.Path, MBText.T("采样时间必须严格递增"));
                 }
 
                 ValidateTerminalSample(layer, track, diagnostics);
@@ -1058,7 +1058,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 {
                     diagnostics.Warn(DiagnosticCodes.SnapshotMismatch, "$.layers",
                         string.Format(CultureInfo.InvariantCulture,
-                            "图层 \"{0}\" 的 {1} 末帧与终态快照不一致（{2} vs {3}），交接会出现跳变",
+                            MBText.T("图层 \"{0}\" 的 {1} 末帧与终态快照不一致（{2} vs {3}），交接会出现跳变"),
                             layer.Id, track.Property, last.Values[i], expected[i]));
                     return;
                 }
@@ -1092,7 +1092,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (manifest.TransitionMode != "baked")
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, node.Path + ".mode",
-                    "只支持 native 与 baked 两种转场模式，实际为 \"" + manifest.TransitionMode + "\"");
+                    MBText.T("只支持 native 与 baked 两种转场模式，实际为 \"") + manifest.TransitionMode + "\"");
                 return;
             }
 
@@ -1118,7 +1118,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (sequence.PathPattern.IndexOf("{index}", StringComparison.Ordinal) < 0)
             {
                 diagnostics.Error(DiagnosticCodes.WrongType, path + ".pathPattern",
-                    "路径模板必须包含 {index} 占位符");
+                    MBText.T("路径模板必须包含 {index} 占位符"));
                 return null;
             }
 
@@ -1131,7 +1131,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             sequence.IndexDigits = (int)Math.Round(digits);
             if (sequence.IndexDigits < 1 || sequence.IndexDigits > 10)
             {
-                diagnostics.Error(DiagnosticCodes.BadNumber, path + ".indexDigits", "序号位数必须在 1..10 之间");
+                diagnostics.Error(DiagnosticCodes.BadNumber, path + ".indexDigits", MBText.T("序号位数必须在 1..10 之间"));
                 sequence.IndexDigits = 6;
             }
 
@@ -1149,7 +1149,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             sequence.FrameCount = (int)Math.Round(frameCount);
             if (sequence.FrameCount <= 0)
             {
-                diagnostics.Error(DiagnosticCodes.BadNumber, path + ".frameCount", "帧数必须大于 0");
+                diagnostics.Error(DiagnosticCodes.BadNumber, path + ".frameCount", MBText.T("帧数必须大于 0"));
                 return null;
             }
 
@@ -1160,7 +1160,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 double denominator = ReadRequiredNumber(fpsNode, "denominator", fpsNode.Path, diagnostics);
                 if (numerator <= 0d || denominator <= 0d)
                 {
-                    diagnostics.Error(DiagnosticCodes.BadNumber, fpsNode.Path, "序列帧率的分子与分母都必须大于 0");
+                    diagnostics.Error(DiagnosticCodes.BadNumber, fpsNode.Path, MBText.T("序列帧率的分子与分母都必须大于 0"));
                 }
                 else
                 {
@@ -1176,7 +1176,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 if (bakedRect[2] <= 0d || bakedRect[3] <= 0d)
                 {
-                    diagnostics.Error(DiagnosticCodes.BadNumber, path + ".bakedRect", "烘焙矩形的宽高必须大于 0");
+                    diagnostics.Error(DiagnosticCodes.BadNumber, path + ".bakedRect", MBText.T("烘焙矩形的宽高必须大于 0"));
                 }
                 else
                 {
@@ -1188,7 +1188,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                          bakedRect[1] + bakedRect[3] > manifest.Composition.Height + Tolerance))
                     {
                         diagnostics.Error(DiagnosticCodes.BadNumber, path + ".bakedRect",
-                            "烘焙矩形超出合成范围");
+                            MBText.T("烘焙矩形超出合成范围"));
                     }
                 }
             }
@@ -1210,7 +1210,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 diagnostics.Error(DiagnosticCodes.AssetMismatch, path,
                     string.Format(CultureInfo.InvariantCulture,
-                        "序列尺寸必须等于烘焙区域 {0}x{1}，实际声明 {2}x{3}",
+                        MBText.T("序列尺寸必须等于烘焙区域 {0}x{1}，实际声明 {2}x{3}"),
                         expectedWidth, expectedHeight, sequence.Width, sequence.Height));
             }
 
@@ -1218,7 +1218,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (TryGetString(node, "alpha", path, diagnostics, false, out alpha) &&
                 !string.IsNullOrEmpty(alpha) && alpha != "straight")
             {
-                diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path + ".alpha", "序列只支持 straight alpha");
+                diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path + ".alpha", MBText.T("序列只支持 straight alpha"));
             }
 
             JsonValue covered;
@@ -1229,14 +1229,14 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     JsonValue element = covered.Elements[i];
                     if (!element.IsString)
                     {
-                        diagnostics.Error(DiagnosticCodes.WrongType, element.Path, "coveredLayerIds 的元素必须是字符串");
+                        diagnostics.Error(DiagnosticCodes.WrongType, element.Path, MBText.T("coveredLayerIds 的元素必须是字符串"));
                         continue;
                     }
 
                     if (manifest.FindLayer(element.StringValue) == null)
                     {
                         diagnostics.Error(DiagnosticCodes.MissingReference, element.Path,
-                            "序列覆盖的图层 \"" + element.StringValue + "\" 不存在");
+                            MBText.T("序列覆盖的图层 \"") + element.StringValue + MBText.T("\" 不存在"));
                         continue;
                     }
 
@@ -1247,7 +1247,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (sequence.HasBakedRect && sequence.CoveredLayerIds.Count == 0)
             {
                 diagnostics.Error(DiagnosticCodes.MissingField, path + ".coveredLayerIds",
-                    "局部区域烘焙必须声明 coveredLayerIds，否则播放期间会隐藏全部终态层");
+                    MBText.T("局部区域烘焙必须声明 coveredLayerIds，否则播放期间会隐藏全部终态层"));
             }
 
             ValidateCoveredContiguity(sequence, manifest, path, diagnostics);
@@ -1293,7 +1293,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (max - min + 1 != sequence.CoveredLayerIds.Count)
             {
                 diagnostics.Warn(DiagnosticCodes.DuplicateOrder, path + ".coveredLayerIds",
-                    "被覆盖的图层在层序上不连续；覆盖层会画在最上面那个被覆盖层的位置，请确认中间的层没有被误盖");
+                    MBText.T("被覆盖的图层在层序上不连续；覆盖层会画在最上面那个被覆盖层的位置，请确认中间的层没有被误盖"));
             }
         }
 
@@ -1316,7 +1316,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!IsSafeRelativePath(relative, out normalized, out reason))
                 {
                     diagnostics.Error(DiagnosticCodes.UnsafePath, path + ".pathPattern",
-                        "第 " + i + " 帧路径非法：" + reason);
+                        MBText.T("第 ") + i + MBText.T(" 帧路径非法：") + reason);
                     sequence.AbsoluteFrames.Add(null);
                     continue;
                 }
@@ -1328,7 +1328,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!File.Exists(absolute))
                 {
                     diagnostics.Error(DiagnosticCodes.MissingAsset, path + ".pathPattern",
-                        "序列第 " + i + " 帧不存在：" + relative);
+                        MBText.T("序列第 ") + i + MBText.T(" 帧不存在：") + relative);
                     continue;
                 }
 
@@ -1341,7 +1341,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!PngHeader.TryRead(absolute, out pngWidth, out pngHeight, out colorType, out error))
                 {
                     diagnostics.Error(DiagnosticCodes.AssetMismatch, path,
-                        "序列第 " + i + " 帧无法读取：" + error);
+                        MBText.T("序列第 ") + i + MBText.T(" 帧无法读取：") + error);
                     continue;
                 }
 
@@ -1349,30 +1349,30 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 {
                     diagnostics.Error(DiagnosticCodes.AssetMismatch, path,
                         string.Format(CultureInfo.InvariantCulture,
-                            "序列第 {0} 帧尺寸 {1}x{2} 与声明 {3}x{4} 不一致",
+                            MBText.T("序列第 {0} 帧尺寸 {1}x{2} 与声明 {3}x{4} 不一致"),
                             i, pngWidth, pngHeight, width, height));
                 }
 
                 if (colorType != 6 && colorType != 4)
                 {
                     diagnostics.Warn(DiagnosticCodes.AssetMismatch, path,
-                        "序列第 " + i + " 帧不含 alpha 通道");
+                        MBText.T("序列第 ") + i + MBText.T(" 帧不含 alpha 通道"));
                 }
             }
 
             long uncompressed = (long)sequence.FrameCount * (long)Math.Round(width) * (long)Math.Round(height) * 4L;
             string sizes = string.Format(CultureInfo.InvariantCulture,
-                "序列 {0} 帧，PNG 共 {1:0.0} MB，播放时常驻内存约 {2:0.0} MB（未压缩 RGBA）",
+                MBText.T("序列 {0} 帧，PNG 共 {1:0.0} MB，播放时常驻内存约 {2:0.0} MB（未压缩 RGBA）"),
                 sequence.FrameCount, sequence.TotalBytes / 1048576d, uncompressed / 1048576d);
 
             if (uncompressed > SequenceErrorBytes)
             {
                 diagnostics.Error(DiagnosticCodes.SequenceBudget, path,
-                    sizes + "；超过 512 MB 上限，请降低分辨率、帧率或改用局部区域烘焙");
+                    sizes + MBText.T("；超过 512 MB 上限，请降低分辨率、帧率或改用局部区域烘焙"));
             }
             else if (uncompressed > SequenceWarnBytes)
             {
-                diagnostics.Warn(DiagnosticCodes.SequenceBudget, path, sizes + "；接近内存上限");
+                diagnostics.Warn(DiagnosticCodes.SequenceBudget, path, sizes + MBText.T("；接近内存上限"));
             }
             else
             {
@@ -1386,7 +1386,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 {
                     diagnostics.Warn(DiagnosticCodes.BadSamples, path,
                         string.Format(CultureInfo.InvariantCulture,
-                            "序列时长 {0:0.###}s 短于导出区间 {1:0.###}s，交接点之后将停留在最后一帧",
+                            MBText.T("序列时长 {0:0.###}s 短于导出区间 {1:0.###}s，交接点之后将停留在最后一帧"),
                             sequence.DurationSeconds, range));
                 }
 
@@ -1394,7 +1394,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 {
                     diagnostics.Warn(DiagnosticCodes.BadSamples, path,
                         string.Format(CultureInfo.InvariantCulture,
-                            "序列帧率 {0:0.###} 与合成帧率 {1:0.###} 不一致",
+                            MBText.T("序列帧率 {0:0.###} 与合成帧率 {1:0.###} 不一致"),
                             sequence.Fps, manifest.Composition.Fps));
                 }
             }
@@ -1420,7 +1420,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (!IsSafeRelativePath(reference.HandoffImage, out normalized, out reason))
             {
                 diagnostics.Error(DiagnosticCodes.UnsafePath, node.Path + ".handoffImage",
-                    "参考帧路径非法：" + reason);
+                    MBText.T("参考帧路径非法：") + reason);
                 return;
             }
 
@@ -1430,7 +1430,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (!File.Exists(absolute))
             {
                 diagnostics.Error(DiagnosticCodes.MissingAsset, node.Path + ".handoffImage",
-                    "参考帧不存在：" + reference.HandoffImage);
+                    MBText.T("参考帧不存在：") + reference.HandoffImage);
                 return;
             }
 
@@ -1441,7 +1441,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (!PngHeader.TryRead(absolute, out width, out height, out colorType, out error))
             {
                 diagnostics.Error(DiagnosticCodes.AssetMismatch, node.Path + ".handoffImage",
-                    "无法读取参考帧：" + error);
+                    MBText.T("无法读取参考帧：") + error);
                 return;
             }
 
@@ -1451,7 +1451,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 diagnostics.Error(DiagnosticCodes.AssetMismatch, node.Path + ".handoffImage",
                     string.Format(CultureInfo.InvariantCulture,
-                        "参考帧尺寸 {0}x{1} 必须等于合成尺寸 {2}x{3}",
+                        MBText.T("参考帧尺寸 {0}x{1} 必须等于合成尺寸 {2}x{3}"),
                         width, height, manifest.Composition.Width, manifest.Composition.Height));
                 return;
             }
@@ -1474,7 +1474,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 JsonValue node = array.Elements[i];
                 if (!node.IsString)
                 {
-                    diagnostics.Error(DiagnosticCodes.WrongType, node.Path, "requiredFeatures 的元素必须是字符串");
+                    diagnostics.Error(DiagnosticCodes.WrongType, node.Path, MBText.T("requiredFeatures 的元素必须是字符串"));
                     continue;
                 }
 
@@ -1484,7 +1484,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 if (!IsSupported(SupportedFeatures, feature))
                 {
                     diagnostics.Error(DiagnosticCodes.UnsupportedFeature, node.Path,
-                        "bundle 声明了导入器不支持的能力 \"" + feature + "\"");
+                        MBText.T("bundle 声明了导入器不支持的能力 \"") + feature + "\"");
                 }
             }
         }
@@ -1510,7 +1510,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     if (dx > Tolerance || dy > Tolerance)
                     {
                         diagnostics.Warn(DiagnosticCodes.SnapshotMismatch, path,
-                            "终态 position 与 anchor 不一致；仅在 AE 中存在父级或表达式时才应出现");
+                            MBText.T("终态 position 与 anchor 不一致；仅在 AE 中存在父级或表达式时才应出现"));
                     }
                 }
             }
@@ -1535,18 +1535,18 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (threeDLayerCount > 1 && !layeredHandoff)
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, "$.layers",
-                    "多个 3D 平面的遮挡和层序尚未验证");
+                    MBText.T("多个 3D 平面的遮挡和层序尚未验证"));
             }
 
             if (has3DLayer && manifest.Camera == null)
             {
                 diagnostics.Error(DiagnosticCodes.MissingField, "$.camera",
-                    "存在 native_3d_plane 图层，但缺少 camera 定义；没有相机无法验证透视");
+                    MBText.T("存在 native_3d_plane 图层，但缺少 camera 定义；没有相机无法验证透视"));
             }
             else if (!has3DLayer && manifest.Camera != null)
             {
                 diagnostics.Warn(DiagnosticCodes.UnsupportedFeature, "$.camera",
-                    "声明了相机但没有 3D 图层；导入会按 3D 场景构建，但只有 2D 层");
+                    MBText.T("声明了相机但没有 3D 图层；导入会按 3D 场景构建，但只有 2D 层"));
             }
 
             if (manifest.Camera != null)
@@ -1556,7 +1556,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     if (!manifest.Layers[i].Is3D)
                     {
                         diagnostics.Error(DiagnosticCodes.UnsupportedFeature, "$.layers[" + i + "]",
-                            "当前透视画布不能正确还原与 3D 图层混合的 AE 2D 图层");
+                            MBText.T("当前透视画布不能正确还原与 3D 图层混合的 AE 2D 图层"));
                     }
                 }
             }
@@ -1565,13 +1565,13 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 !manifest.RequiredFeatures.Contains("world-camera-basis"))
             {
                 diagnostics.Error(DiagnosticCodes.MissingField, "$.requiredFeatures",
-                    "相机世界基必须声明 world-camera-basis，避免旧导入器忽略相机方向");
+                    MBText.T("相机世界基必须声明 world-camera-basis，避免旧导入器忽略相机方向"));
             }
             if (manifest.RequiredFeatures.Contains("world-camera-basis") &&
                 (manifest.Camera == null || !manifest.Camera.HasWorldBasis))
             {
                 diagnostics.Error(DiagnosticCodes.MissingField, "$.camera",
-                    "声明 world-camera-basis 时必须提供完整的相机世界基");
+                    MBText.T("声明 world-camera-basis 时必须提供完整的相机世界基"));
             }
         }
 
@@ -1583,7 +1583,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             if (!declared || plate == null || planeCount == 0 || manifest.Camera == null || manifest.Reference == null)
             {
                 diagnostics.Error(DiagnosticCodes.MissingField, path,
-                    "分层交接帧需要 layered-handoff、底图、3D 按钮、相机和参考图");
+                    MBText.T("分层交接帧需要 layered-handoff、底图、3D 按钮、相机和参考图"));
                 return;
             }
 
@@ -1593,7 +1593,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 manifest.RequiredFeatures.Contains("handoff-overlay"))
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path,
-                    "底图须与合成同尺寸并位于相机裁剪范围内；分层交接帧使用静态终态");
+                    MBText.T("底图须与合成同尺寸并位于相机裁剪范围内；分层交接帧使用静态终态"));
             }
 
             foreach (LayerDef layer in manifest.Layers)
@@ -1602,7 +1602,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                     layer.AeScreenCorners == null || layer.Tracks.Count != 0 || layer.Samples3D.Count != 0)
                 {
                     diagnostics.Error(DiagnosticCodes.UnsupportedFeature, "$.layers",
-                        "分层交接帧图层须为使用独立纹理、带 AE 角点的静态 3D 按钮：" + layer.Id);
+                        MBText.T("分层交接帧图层须为使用独立纹理、带 AE 角点的静态 3D 按钮：") + layer.Id);
                 }
             }
         }
@@ -1614,13 +1614,13 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (string.IsNullOrEmpty(raw))
             {
-                reason = "路径为空";
+                reason = MBText.T("路径为空");
                 return false;
             }
 
             if (raw.IndexOf('\0') >= 0)
             {
-                reason = "路径包含空字符";
+                reason = MBText.T("路径包含空字符");
                 return false;
             }
 
@@ -1628,19 +1628,19 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (text.StartsWith("/", StringComparison.Ordinal))
             {
-                reason = "不允许绝对路径";
+                reason = MBText.T("不允许绝对路径");
                 return false;
             }
 
             if (text.StartsWith("//", StringComparison.Ordinal))
             {
-                reason = "不允许 UNC 路径";
+                reason = MBText.T("不允许 UNC 路径");
                 return false;
             }
 
             if (text.Length >= 2 && char.IsLetter(text[0]) && text[1] == ':')
             {
-                reason = "不允许盘符路径";
+                reason = MBText.T("不允许盘符路径");
                 return false;
             }
 
@@ -1648,13 +1648,13 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 if (segment.Length == 0)
                 {
-                    reason = "路径包含空段";
+                    reason = MBText.T("路径包含空段");
                     return false;
                 }
 
                 if (segment == "." || segment == "..")
                 {
-                    reason = "路径包含 . 或 .. 段";
+                    reason = MBText.T("路径包含 . 或 .. 段");
                     return false;
                 }
             }
@@ -1708,7 +1708,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 if (required)
                 {
-                    diagnostics.Error(DiagnosticCodes.MissingField, path + "." + key, "缺少必需字段 \"" + key + "\"");
+                    diagnostics.Error(DiagnosticCodes.MissingField, path + "." + key, MBText.T("缺少必需字段 \"") + key + "\"");
                 }
 
                 return false;
@@ -1716,7 +1716,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (!node.IsString)
             {
-                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, "期望字符串");
+                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, MBText.T("期望字符串"));
                 return false;
             }
 
@@ -1733,7 +1733,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 if (required)
                 {
-                    diagnostics.Error(DiagnosticCodes.MissingField, path + "." + key, "缺少必需字段 \"" + key + "\"");
+                    diagnostics.Error(DiagnosticCodes.MissingField, path + "." + key, MBText.T("缺少必需字段 \"") + key + "\"");
                 }
 
                 return false;
@@ -1741,7 +1741,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (!node.IsObject)
             {
-                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, "期望对象");
+                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, MBText.T("期望对象"));
                 return false;
             }
 
@@ -1758,7 +1758,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 if (required)
                 {
-                    diagnostics.Error(DiagnosticCodes.MissingField, path + "." + key, "缺少必需字段 \"" + key + "\"");
+                    diagnostics.Error(DiagnosticCodes.MissingField, path + "." + key, MBText.T("缺少必需字段 \"") + key + "\"");
                 }
 
                 return false;
@@ -1766,7 +1766,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (!node.IsArray)
             {
-                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, "期望数组");
+                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, MBText.T("期望数组"));
                 return false;
             }
 
@@ -1786,7 +1786,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (!node.IsNumber)
             {
-                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, "期望数字");
+                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, MBText.T("期望数字"));
                 return false;
             }
 
@@ -1803,7 +1803,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 if (required)
                 {
-                    diagnostics.Error(DiagnosticCodes.MissingField, path + "." + key, "缺少必需字段 \"" + key + "\"");
+                    diagnostics.Error(DiagnosticCodes.MissingField, path + "." + key, MBText.T("缺少必需字段 \"") + key + "\"");
                 }
 
                 return false;
@@ -1811,14 +1811,14 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
             if (!node.IsArray)
             {
-                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, "期望数字数组");
+                diagnostics.Error(DiagnosticCodes.WrongType, node.Path, MBText.T("期望数字数组"));
                 return false;
             }
 
             if (node.Elements.Count != expectedLength)
             {
                 diagnostics.Error(DiagnosticCodes.WrongType, node.Path,
-                    "数组长度应为 " + expectedLength + "，实际为 " + node.Elements.Count);
+                    MBText.T("数组长度应为 ") + expectedLength + MBText.T("，实际为 ") + node.Elements.Count);
                 return false;
             }
 
@@ -1827,7 +1827,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 if (!node.Elements[i].IsNumber)
                 {
-                    diagnostics.Error(DiagnosticCodes.WrongType, node.Elements[i].Path, "数组元素必须是数字");
+                    diagnostics.Error(DiagnosticCodes.WrongType, node.Elements[i].Path, MBText.T("数组元素必须是数字"));
                     return false;
                 }
 

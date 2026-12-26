@@ -117,7 +117,7 @@ namespace FeshX.MotionBridge.Editor.Json
 
             if (!parser.End)
             {
-                throw parser.Error("文档结束后仍有多余内容");
+                throw parser.Error(MBText.T("文档结束后仍有多余内容"));
             }
 
             return root;
@@ -150,7 +150,7 @@ namespace FeshX.MotionBridge.Editor.Json
             {
                 return new JsonParseException(
                     string.Format(CultureInfo.InvariantCulture,
-                        "JSON 第 {0} 行第 {1} 列：{2}", _line, _column, message));
+                        MBText.T("JSON 第 {0} 行第 {1} 列：{2}"), _line, _column, message));
             }
 
             private void Advance()
@@ -193,12 +193,12 @@ namespace FeshX.MotionBridge.Editor.Json
             {
                 if (_depth >= MaxDepth)
                 {
-                    throw Error("嵌套层级超过 " + MaxDepth);
+                    throw Error(MBText.T("嵌套层级超过 ") + MaxDepth);
                 }
 
                 if (End)
                 {
-                    throw Error("值未完成，文档意外结束");
+                    throw Error(MBText.T("值未完成，文档意外结束"));
                 }
 
                 _depth++;
@@ -240,7 +240,7 @@ namespace FeshX.MotionBridge.Editor.Json
                         return new JsonValue { Kind = JsonKind.Null, Path = path };
                     }
 
-                    throw Error("无法识别的值");
+                    throw Error(MBText.T("无法识别的值"));
                 }
                 finally
                 {
@@ -294,14 +294,14 @@ namespace FeshX.MotionBridge.Editor.Json
                     SkipWhitespace();
                     if (Current != '"')
                     {
-                        throw Error("对象的键必须是字符串");
+                        throw Error(MBText.T("对象的键必须是字符串"));
                     }
 
                     string key = ParseString();
                     SkipWhitespace();
                     if (Current != ':')
                     {
-                        throw Error("键 \"" + key + "\" 后缺少冒号");
+                        throw Error(MBText.T("键 \"") + key + MBText.T("\" 后缺少冒号"));
                     }
 
                     Advance();
@@ -309,7 +309,7 @@ namespace FeshX.MotionBridge.Editor.Json
 
                     if (value.Members.ContainsKey(key))
                     {
-                        throw Error("对象中存在重复的键 \"" + key + "\"");
+                        throw Error(MBText.T("对象中存在重复的键 \"") + key + "\"");
                     }
 
                     value.Members[key] = ParseValue(path + "." + key);
@@ -327,7 +327,7 @@ namespace FeshX.MotionBridge.Editor.Json
                         return value;
                     }
 
-                    throw Error("对象缺少逗号或右花括号");
+                    throw Error(MBText.T("对象缺少逗号或右花括号"));
                 }
             }
 
@@ -367,7 +367,7 @@ namespace FeshX.MotionBridge.Editor.Json
                         return value;
                     }
 
-                    throw Error("数组缺少逗号或右方括号");
+                    throw Error(MBText.T("数组缺少逗号或右方括号"));
                 }
             }
 
@@ -380,7 +380,7 @@ namespace FeshX.MotionBridge.Editor.Json
                 {
                     if (End)
                     {
-                        throw Error("字符串未闭合");
+                        throw Error(MBText.T("字符串未闭合"));
                     }
 
                     char c = Current;
@@ -395,7 +395,7 @@ namespace FeshX.MotionBridge.Editor.Json
                         Advance();
                         if (End)
                         {
-                            throw Error("转义序列不完整");
+                            throw Error(MBText.T("转义序列不完整"));
                         }
 
                         char escape = Current;
@@ -429,7 +429,7 @@ namespace FeshX.MotionBridge.Editor.Json
                                 Advance();
                                 if (_index + 4 > _text.Length)
                                 {
-                                    throw Error("\\u 转义不足 4 位");
+                                    throw Error(MBText.T("\\u 转义不足 4 位"));
                                 }
 
                                 int code = 0;
@@ -438,7 +438,7 @@ namespace FeshX.MotionBridge.Editor.Json
                                     int digit = HexValue(Current);
                                     if (digit < 0)
                                     {
-                                        throw Error("\\u 转义包含非十六进制字符");
+                                        throw Error(MBText.T("\\u 转义包含非十六进制字符"));
                                     }
 
                                     code = code * 16 + digit;
@@ -448,7 +448,7 @@ namespace FeshX.MotionBridge.Editor.Json
                                 builder.Append((char)code);
                                 continue;
                             default:
-                                throw Error("未知的转义字符 \\" + escape);
+                                throw Error(MBText.T("未知的转义字符 \\") + escape);
                         }
 
                         Advance();
@@ -457,7 +457,7 @@ namespace FeshX.MotionBridge.Editor.Json
 
                     if (c < 0x20)
                     {
-                        throw Error("字符串中包含未转义的控制字符");
+                        throw Error(MBText.T("字符串中包含未转义的控制字符"));
                     }
 
                     builder.Append(c);
@@ -476,7 +476,7 @@ namespace FeshX.MotionBridge.Editor.Json
 
                 if (End || !IsDigit(Current))
                 {
-                    throw Error("数字格式错误");
+                    throw Error(MBText.T("数字格式错误"));
                 }
 
                 if (Current == '0')
@@ -484,7 +484,7 @@ namespace FeshX.MotionBridge.Editor.Json
                     Advance();
                     if (!End && IsDigit(Current))
                     {
-                        throw Error("数字不能有前导零");
+                        throw Error(MBText.T("数字不能有前导零"));
                     }
                 }
                 else
@@ -500,7 +500,7 @@ namespace FeshX.MotionBridge.Editor.Json
                     Advance();
                     if (End || !IsDigit(Current))
                     {
-                        throw Error("小数点后缺少数字");
+                        throw Error(MBText.T("小数点后缺少数字"));
                     }
 
                     while (!End && IsDigit(Current))
@@ -519,7 +519,7 @@ namespace FeshX.MotionBridge.Editor.Json
 
                     if (End || !IsDigit(Current))
                     {
-                        throw Error("指数部分缺少数字");
+                        throw Error(MBText.T("指数部分缺少数字"));
                     }
 
                     while (!End && IsDigit(Current))
@@ -532,12 +532,12 @@ namespace FeshX.MotionBridge.Editor.Json
                 double parsed;
                 if (!double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
                 {
-                    throw Error("数字无法解析：" + token);
+                    throw Error(MBText.T("数字无法解析：") + token);
                 }
 
                 if (double.IsNaN(parsed) || double.IsInfinity(parsed))
                 {
-                    throw Error("数字超出可表示范围：" + token);
+                    throw Error(MBText.T("数字超出可表示范围：") + token);
                 }
 
                 return new JsonValue { Kind = JsonKind.Number, NumberValue = parsed, Path = path };

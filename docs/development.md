@@ -1,10 +1,16 @@
 # MotionBridge 开发与验证
 
-[项目主页](../README.md) · [安装双端插件](../INSTALL.md) · [方案文档](../outputs/FeshX-MotionBridge-方案.md)
+[项目主页](../README.zh-CN.md) · [安装双端插件](../INSTALL.zh-CN.md) · [方案文档](../outputs/FeshX-MotionBridge-方案.md)
 
 以下命令用于本地开发。运行前请根据安装位置调整 Unity 路径，并准备已引用本包的 Unity 工程。仓库不含本机的 `work/` 目录。
 
 运行 `python tools/package_plugin.py` 可在 `dist/` 生成双端插件 ZIP。打包脚本只收录安装说明、AE 面板和配套文件，以及 Git 跟踪的 Unity 包。
+
+## 界面语言
+
+在 [strings.json](../localization/strings.json) 维护双端共用、AE 和 Unity 的中英文文案。运行 `python tools/generate_localization.py` 更新 AE 面板内嵌词表和 Unity 的 `Editor/MBText.g.cs`，提交时同时包含源词表和生成结果。执行 `python tools/generate_localization.py --check` 可检查缺失的字面量、格式占位符和生成文件。打包时也会执行检查。
+
+在 AE 面板中使用 `tr`，配套脚本使用 `mbText`，Unity 编辑器使用 `MBText.T`。项目名称、图层名称和路径应在查表后拼接。保留诊断代码、JSON 字段、枚举值和运行时数据。用 `node tools/test_ae_panel_mock.cjs` 和 Unity EditMode 的 `LocalizationTests` 检查语言选择和偏好保存。
 
 ## 目录
 

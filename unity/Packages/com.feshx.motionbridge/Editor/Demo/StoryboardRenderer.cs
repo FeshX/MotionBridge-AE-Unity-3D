@@ -17,7 +17,7 @@ namespace FeshX.MotionBridge.Editor.Demo
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             if (prefab == null)
             {
-                Debug.LogError("[MotionBridge] 找不到 Prefab：" + prefabPath);
+                Debug.LogError(MBText.T("[MotionBridge] 找不到 Prefab：") + prefabPath);
                 return 1;
             }
 
@@ -27,7 +27,7 @@ namespace FeshX.MotionBridge.Editor.Demo
                 Canvas canvas = instance.GetComponent<Canvas>();
                 if (canvas == null)
                 {
-                    Debug.LogError("[MotionBridge] Prefab 根节点没有 Canvas");
+                    Debug.LogError(MBText.T("[MotionBridge] Prefab 根节点没有 Canvas"));
                     return 1;
                 }
 
@@ -52,7 +52,7 @@ namespace FeshX.MotionBridge.Editor.Demo
                     Texture2D texture = Verify.SceneCapture.Render(instance, width, height);
                     if (texture == null)
                     {
-                        Debug.LogError("[MotionBridge] 第 " + i + " 帧渲染失败");
+                        Debug.LogError(MBText.T("[MotionBridge] 第 ") + i + MBText.T(" 帧渲染失败"));
                         return 1;
                     }
 

@@ -51,13 +51,13 @@ namespace FeshX.MotionBridge.Editor.Verify
 
             if (prefab == null)
             {
-                result.Error = "Prefab 为空";
+                result.Error = MBText.T("Prefab 为空");
                 return result;
             }
 
             if (width <= 0 || height <= 0)
             {
-                result.Error = "合成尺寸非法";
+                result.Error = MBText.T("合成尺寸非法");
                 return result;
             }
 
@@ -76,13 +76,13 @@ namespace FeshX.MotionBridge.Editor.Verify
                 reference = LoadPng(referencePath);
                 if (reference == null)
                 {
-                    result.Error = "无法解码参考帧";
+                    result.Error = MBText.T("无法解码参考帧");
                     return result;
                 }
 
                 if (reference.width != width || reference.height != height)
                 {
-                    result.Error = string.Format("参考帧尺寸 {0}x{1} 与合成 {2}x{3} 不一致",
+                    result.Error = string.Format(MBText.T("参考帧尺寸 {0}x{1} 与合成 {2}x{3} 不一致"),
                         reference.width, reference.height, width, height);
                     return result;
                 }
@@ -123,7 +123,7 @@ namespace FeshX.MotionBridge.Editor.Verify
                 Canvas canvas = instance.GetComponent<Canvas>();
                 if (canvas == null)
                 {
-                    error = "Prefab 根节点没有 Canvas";
+                    error = MBText.T("Prefab 根节点没有 Canvas");
                     return null;
                 }
 
@@ -131,7 +131,7 @@ namespace FeshX.MotionBridge.Editor.Verify
                 {
                     if (canvas.worldCamera == null)
                     {
-                        error = "3D Canvas 缺少透视相机，无法比对";
+                        error = MBText.T("3D Canvas 缺少透视相机，无法比对");
                         return null;
                     }
                     previewScene = EditorSceneManager.NewPreviewScene();
@@ -140,7 +140,7 @@ namespace FeshX.MotionBridge.Editor.Verify
                 }
 
                 Texture2D capture = SceneCapture.Render(instance, width, height);
-                if (capture == null) error = "参考帧捕获失败";
+                if (capture == null) error = MBText.T("参考帧捕获失败");
                 return capture;
             }
             finally
@@ -182,13 +182,13 @@ namespace FeshX.MotionBridge.Editor.Verify
 
             if (actual == null || reference == null)
             {
-                result.Error = "贴图为空";
+                result.Error = MBText.T("贴图为空");
                 return result;
             }
 
             if (actual.width != reference.width || actual.height != reference.height)
             {
-                result.Error = string.Format("尺寸不一致：{0}x{1} vs {2}x{3}",
+                result.Error = string.Format(MBText.T("尺寸不一致：{0}x{1} vs {2}x{3}"),
                     actual.width, actual.height, reference.width, reference.height);
                 return result;
             }
