@@ -9,7 +9,7 @@
     panel.margins = 12;
 
     var heading = panel.add("statictext", undefined, "FeshX MotionBridge  |  AE → Unity");
-    var scope = panel.add("statictext", undefined, "实验版：导出当前帧；不导出关键帧动画。", { multiline: true });
+    var scope = panel.add("statictext", undefined, "实验版支持静帧、分层交接和工作区运动采样。", { multiline: true });
     var compositionBox = panel.add("panel", undefined, "当前合成");
     compositionBox.orientation = "column";
     compositionBox.alignChildren = ["fill", "top"];
@@ -46,6 +46,8 @@
     var bakedButton = bakeRow.add("button", undefined, "整帧烘焙（仅视觉）");
     var bakedLayersButton = bakeRow.add("button", undefined, "逐层视觉烘焙");
     var shaderEffectsButton = bakeRow.add("button", undefined, "Fill Shader 候选");
+    var handoffButton = panel.add("button", undefined, "导出分层交接帧（所选预合成为按钮）");
+    var motionButton = panel.add("button", undefined, "导出工作区运动采样（实验）");
     var statusBox = panel.add("panel", undefined, "状态");
     statusBox.orientation = "column";
     statusBox.alignChildren = ["fill", "fill"];
@@ -111,6 +113,27 @@
                 status.text = "正在只读预检整个合成…";
                 panel.update();
                 display(backend("preflight_bundle.jsx", options));
+            } else if (kind === "motion") {
+                options.outputFolder = folder.fsName;
+                options.motionWorkArea = true;
+                options.selectedOnly = !!(layerMode.selection && layerMode.selection.index === 1);
+                if (options.selectedOnly && !comp.selectedLayers.length) { throw new Error("请至少选择一个需要采样的图层。"); }
+                if (!confirm("采样当前合成工作区的图层和相机变换，输出 JSON。素材、效果和嵌套合成需要单独处理。\n\n采样会临时复制合成，可能使工程显示为已修改。请使用工程副本。\n\n继续采样？")) { return; }
+                status.text = "正在逐帧采样当前合成的工作区…";
+                panel.update();
+                display(backend("export_sampled_motion.jsx", options));
+            } else if (kind === "layeredHandoff") {
+                var chosen = comp.selectedLayers;
+                if (!chosen.length) { throw new Error("请在 AE 中选择要成为按钮的外层 3D 预合成。"); }
+                options.outputFolder = folder.fsName;
+                options.layerIndices = [];
+                for (var selection = 0; selection < chosen.length; selection++) {
+                    options.layerIndices.push(chosen[selection].index);
+                }
+                options.layeredHandoff = true;
+                status.text = "正在渲染分层交接帧…";
+                panel.update();
+                display(backend("export_static_layers_poc.jsx", options));
             } else if (kind === "bakedLayers") {
                 if (!confirm("逐层视觉烘焙会把当前帧的每个可见图层分别交给 AE 隔离渲染，保留填充、蒙版、预合成和文字效果。结果使用屏幕空间 PNG，不保留可编辑的 3D 平面或相机。父级和轨道遮罩按单层隔离渲染，可能产生跨层差异。\n\n请在工程副本中操作。\n\n继续烘焙当前帧？")) { return; }
                 options.outputFolder = folder.fsName;
@@ -163,6 +186,8 @@
     exportButton.onClick = function () { invoke("export"); };
     bakedButton.onClick = function () { invoke("baked"); };
     bakedLayersButton.onClick = function () { invoke("bakedLayers"); };
+    handoffButton.onClick = function () { invoke("layeredHandoff"); };
+    motionButton.onClick = function () { invoke("motion"); };
     shaderEffectsButton.onClick = function () { invoke("shaderEffects"); };
     openButton.onClick = function () {
         try {

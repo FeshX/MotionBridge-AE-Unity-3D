@@ -56,6 +56,8 @@ assert.equal(ok.manifest.exportMode, 'baked-frame-visual-only');
 assert.equal(ok.manifest.exportReport.native3D, false);
 assert.equal(ok.manifest.exportReport.independentLayers, false);
 assert.equal(ok.manifest.exportReport.sourceTimeSeconds, 2.25);
+assert.equal(ok.manifest.assets[0].alpha, 'premultiplied-black');
+assert.equal(ok.manifest.reference.alpha, 'premultiplied-black');
 assert.equal(ok.manifest.layers.length, 1);
 assert.equal(ok.manifest.layers[0].outputMode, 'native_2d');
 assert.equal(ok.manifest.layers[0].role, 'layer');

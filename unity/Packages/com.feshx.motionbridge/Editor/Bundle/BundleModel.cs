@@ -24,6 +24,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
         /// <summary>可选的 AE 相机；存在时表示这个合成走 3D 路径。</summary>
         public CameraDef Camera;
+        public string HandoffPlateAssetId;
 
         public string RootDirectory;
         public string ManifestPath;
@@ -267,6 +268,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
     public sealed class ReferenceDef
     {
         public string HandoffImage;
+        public string Alpha;
         public string AbsolutePath;
     }
 

@@ -28,6 +28,59 @@ namespace FeshX.MotionBridge.Tests
         }
 
         [Test]
+        public void ConvertsOnlyExplicitBlackPremultipliedPngs()
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "mb-alpha-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                var sourcePixels = new[]
+                {
+                    new Color32(96, 48, 0, 96), new Color32(0, 0, 0, 0),
+                    new Color32(80, 110, 140, 255), new Color32(0, 10, 20, 40)
+                };
+                texture.SetPixels32(sourcePixels);
+                texture.Apply();
+                byte[] source = texture.EncodeToPNG();
+                File.WriteAllBytes(Path.Combine(folder, "premultiplied.png"), source);
+                File.WriteAllBytes(Path.Combine(folder, "straight.png"), source);
+                string name = Path.GetFileName(folder);
+                string composition = "{\"id\":\"comp\",\"name\":\"" + name + "\",\"width\":2,\"height\":2," +
+                    "\"fps\":{\"numerator\":30,\"denominator\":1},\"rangeSeconds\":[0,1],\"handoffSeconds\":0}";
+                string assets = "[{\"id\":\"p\",\"path\":\"premultiplied.png\",\"kind\":\"png\",\"width\":2,\"height\":2,\"alpha\":\"premultiplied-black\"}," +
+                    "{\"id\":\"s\",\"path\":\"straight.png\",\"kind\":\"png\",\"width\":2,\"height\":2,\"alpha\":\"straight\"}]";
+                string layer = "{\"id\":\"layer\",\"orderTopFirst\":1,\"assetId\":\"p\",\"localImageRect\":[0,0,2,2]," +
+                    "\"anchor\":[1,1],\"snapshot\":{\"position\":[1,1],\"scalePercent\":[100,100],\"rotationDegrees\":0,\"opacityPercent\":100}}";
+                File.WriteAllText(Path.Combine(folder, "manifest.json"),
+                    "{\"format\":\"feshx.motionbridge\",\"version\":\"1.0\",\"composition\":" + composition +
+                    ",\"assets\":" + assets + ",\"layers\":[" + layer + "],\"transition\":{\"mode\":\"native\"}}");
+
+                ImportResult result = ImportPipeline.Run(new ImportOptions
+                {
+                    BundlePath = folder,
+                    OutputRoot = OutputRoot,
+                    CreateShell = false
+                });
+                Assert.IsTrue(result.Success, Describe(result));
+                string output = Path.Combine(Directory.GetParent(Application.dataPath).FullName, result.OutputDirectory, "assets");
+                Assert.IsTrue(texture.LoadImage(File.ReadAllBytes(Path.Combine(output, "premultiplied.png"))));
+                CollectionAssert.AreEqual(new[]
+                {
+                    new Color32(255, 128, 0, 96), new Color32(0, 0, 0, 0),
+                    new Color32(80, 110, 140, 255), new Color32(0, 64, 128, 40)
+                }, texture.GetPixels32());
+                CollectionAssert.AreEqual(source, File.ReadAllBytes(Path.Combine(output, "straight.png")));
+                CollectionAssert.AreEqual(source, File.ReadAllBytes(Path.Combine(folder, "premultiplied.png")));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+                Directory.Delete(folder, true);
+            }
+        }
+
+        [Test]
         public void ImportsFixtureAndProducesEditableLayers()
         {
             if (!Directory.Exists(FixturePath))

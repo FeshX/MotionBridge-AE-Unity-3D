@@ -16,6 +16,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
     {
         public const string FormatName = "feshx.motionbridge";
         public const int SupportedMajor = 1;
+        internal const string BlackPremultipliedAlpha = "premultiplied-black";
 
         private const double Tolerance = 1e-3;
 
@@ -27,7 +28,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             "ui-image", "canvas-group", "button",
             "position-track", "scale-track", "rotation-track", "opacity-track",
             "native-animation", "baked-sequence", "partial-baked-sequence", "handoff-reference",
-            "native-3d-plane", "classic-3d-camera", "world-camera-basis", "handoff-overlay"
+            "native-3d-plane", "classic-3d-camera", "world-camera-basis", "handoff-overlay", "premultiplied-black-png", "layered-handoff"
         };
 
         /// <summary>整段序列在播放时必须常驻内存，这里按未压缩 RGBA 估算并设硬上限。</summary>
@@ -164,6 +165,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
             ReadRequiredFeatures(root, manifest, diagnostics);
             ReadReference(root, manifest, diagnostics);
             ReadCamera(root, manifest, diagnostics);
+            TryGetString(root, "handoffPlateAssetId", "$", diagnostics, false, out manifest.HandoffPlateAssetId);
 
             CrossValidate(manifest, diagnostics);
 
@@ -329,23 +331,29 @@ namespace FeshX.MotionBridge.Editor.Bundle
 
                 asset.Width = ReadRequiredNumber(node, "width", path, diagnostics);
                 asset.Height = ReadRequiredNumber(node, "height", path, diagnostics);
-                TryGetString(node, "alpha", path, diagnostics, false, out asset.Alpha);
+                asset.Alpha = ReadPngAlpha(node, diagnostics);
                 TryGetString(node, "sha256", path, diagnostics, false, out asset.Sha256);
-
-                if (string.IsNullOrEmpty(asset.Alpha))
-                {
-                    asset.Alpha = "straight";
-                }
-
-                if (asset.Alpha != "straight")
-                {
-                    diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path + ".alpha",
-                        "只支持 straight alpha，实际为 \"" + asset.Alpha + "\"；premultiplied 素材必须先转换");
-                }
 
                 ValidateAssetFile(asset, manifest.RootDirectory, path, diagnostics);
                 manifest.Assets.Add(asset);
             }
+        }
+
+        private static string ReadPngAlpha(JsonValue node, DiagnosticBag diagnostics)
+        {
+            if (!TryGetString(node, "alpha", node.Path, diagnostics, false, out string alpha) ||
+                string.IsNullOrEmpty(alpha))
+            {
+                return "straight";
+            }
+
+            if (alpha != "straight" && alpha != BlackPremultipliedAlpha)
+            {
+                diagnostics.Error(DiagnosticCodes.UnsupportedFeature, node.Path + ".alpha",
+                    "PNG 的 alpha 只支持 straight 或 premultiplied-black，实际为 " + alpha);
+            }
+
+            return alpha;
         }
 
         private static void ValidateAssetFile(AssetDef asset, string rootDirectory, string path, DiagnosticBag diagnostics)
@@ -1448,6 +1456,7 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 return;
             }
 
+            reference.Alpha = ReadPngAlpha(node, diagnostics);
             reference.AbsolutePath = absolute;
             manifest.Reference = reference;
         }
@@ -1517,7 +1526,13 @@ namespace FeshX.MotionBridge.Editor.Bundle
                 }
             }
 
-            if (threeDLayerCount > 1)
+            bool layeredHandoff = manifest.RequiredFeatures.Contains("layered-handoff");
+            if (layeredHandoff || !string.IsNullOrEmpty(manifest.HandoffPlateAssetId))
+            {
+                ValidateLayeredHandoff(manifest, threeDLayerCount, layeredHandoff, diagnostics);
+            }
+
+            if (threeDLayerCount > 1 && !layeredHandoff)
             {
                 diagnostics.Error(DiagnosticCodes.UnsupportedFeature, "$.layers",
                     "多个 3D 平面的遮挡和层序尚未验证");
@@ -1557,6 +1572,38 @@ namespace FeshX.MotionBridge.Editor.Bundle
             {
                 diagnostics.Error(DiagnosticCodes.MissingField, "$.camera",
                     "声明 world-camera-basis 时必须提供完整的相机世界基");
+            }
+        }
+
+        private static void ValidateLayeredHandoff(BundleManifest manifest, int planeCount, bool declared,
+            DiagnosticBag diagnostics)
+        {
+            const string path = "$.handoffPlateAssetId";
+            AssetDef plate = manifest.FindAsset(manifest.HandoffPlateAssetId);
+            if (!declared || plate == null || planeCount == 0 || manifest.Camera == null || manifest.Reference == null)
+            {
+                diagnostics.Error(DiagnosticCodes.MissingField, path,
+                    "分层交接帧需要 layered-handoff、底图、3D 按钮、相机和参考图");
+                return;
+            }
+
+            if (plate.Width != manifest.Composition.Width || plate.Height != manifest.Composition.Height ||
+                manifest.Camera.Zoom <= manifest.Camera.NearClip || manifest.Camera.Zoom >= manifest.Camera.FarClip ||
+                manifest.TransitionMode != "native" || manifest.Sequence != null ||
+                manifest.RequiredFeatures.Contains("handoff-overlay"))
+            {
+                diagnostics.Error(DiagnosticCodes.UnsupportedFeature, path,
+                    "底图须与合成同尺寸并位于相机裁剪范围内；分层交接帧使用静态终态");
+            }
+
+            foreach (LayerDef layer in manifest.Layers)
+            {
+                if (!layer.Is3D || !layer.IsButton || layer.AssetId == plate.Id ||
+                    layer.AeScreenCorners == null || layer.Tracks.Count != 0 || layer.Samples3D.Count != 0)
+                {
+                    diagnostics.Error(DiagnosticCodes.UnsupportedFeature, "$.layers",
+                        "分层交接帧图层须为使用独立纹理、带 AE 角点的静态 3D 按钮：" + layer.Id);
+                }
             }
         }
 

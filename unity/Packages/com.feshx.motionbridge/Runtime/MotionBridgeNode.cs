@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace FeshX.MotionBridge
 {
@@ -12,6 +13,14 @@ namespace FeshX.MotionBridge
         public string layerId;
         public string sourceName;
 
+        [SerializeField] private bool _useAlphaHitTest;
+
+        public bool UseAlphaHitTest
+        {
+            get => _useAlphaHitTest;
+            set => _useAlphaHitTest = value;
+        }
+
         private RectTransform _rect;
         private CanvasGroup _group;
         private Vector2 _terminalPosition;
@@ -23,6 +32,18 @@ namespace FeshX.MotionBridge
         private void Awake()
         {
             Capture();
+            if (_useAlphaHitTest && TryGetComponent(out Image image))
+            {
+                Sprite sprite = image.overrideSprite;
+                if (sprite == null || sprite.packed || !sprite.texture.isReadable)
+                {
+                    image.raycastTarget = false;
+                    Debug.LogWarning("分层交接帧按钮需要可读、未打包的 Sprite 才能启用透明区域命中。", this);
+                    return;
+                }
+
+                image.alphaHitTestMinimumThreshold = 0.1f;
+            }
         }
 
         /// <summary>把当前（预制体上作者编辑的）状态记录为终态。</summary>

@@ -108,12 +108,13 @@ function run(options = {}) {
     class CompItem {
         constructor(layers) {
             this.items = layers; this.name = 'TestComp'; this.width = 800; this.height = 500;
+            this.bgColor = [0.6, 0.6, 0.6];
             this.pixelAspect = 1; this.frameRate = 30; this.duration = 2; this.time = options.subframeVideo ? 1.005 : 1;
             this.renderer = options.unknownRenderer ? 'unverified-renderer' : 'ADBE Advanced 3d'; this.motionBlur = false;
             const self = this;
             this.layers = { addNull() {
                 const point = { expression: '', expressionError: '', valueAtTime() {
-                    if (/\.sourceTime\(time\)/.test(this.expression)) return [0.7, 0, 0];
+                    if (/\.sourceTime\(time\)/.test(this.expression)) return [(options.displayStart || 0) + 0.7, 0, 0];
                     const m = this.expression.match(/layer\((\d+)\)\.(toWorldVec|toWorld|toComp)\(\[([^\]]+)\]\)/);
                     assert.ok(m, this.expression);
                     const target = self.items[Number(m[1]) - 1];
@@ -125,9 +126,13 @@ function run(options = {}) {
                         if (vector[1]) return [0, 1, 0];
                         return [1, 0, 0];
                     }
-                    return m[2] === 'toWorld' ? [400, 250, 0] : vector;
+                    if (m[2] === 'toWorld') {
+                        const scale = options.layerScale || 1;
+                        return [400 + (vector[0] - 100) * scale, 250 + (vector[1] - 50) * scale, vector[2] * scale];
+                    }
+                    return vector;
                 } };
-                return { enabled: false, moveToEnd() {}, property() {
+                return { enabled: false, moveToEnd() {}, remove() {}, property() {
                     return { addProperty() { return { property() { return point; } }; } };
                 } };
             } };
@@ -147,7 +152,7 @@ function run(options = {}) {
         saveFrameToPng(time, file) {
             const enabled = this.items.filter(item => item.enabled);
             const item = enabled.find(item => item.transform);
-            renders.push({ time, width: this.width, height: this.height, resolution: this.resolutionFactor,
+            renders.push({ time, width: this.width, height: this.height, resolution: this.resolutionFactor, matte: [...this.bgColor],
                 remap: item && item.timeRemapEnabled ? item.remap.valueAtTime() : null });
             const width = options.badRender ? this.width / 2 : this.width, height = this.height;
             const header = [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,
@@ -158,7 +163,12 @@ function run(options = {}) {
         remove() {}
     }
     const comp = new CompItem(input);
-    if (usePrecomp) plane.source = new CompItem([]);
+    camera.index = input.indexOf(camera) + 1;
+    comp.activeCamera = camera;
+    if (usePrecomp) {
+        plane.source = new CompItem([]);
+        plane.source.displayStartTime = options.displayStart || 0;
+    }
     const env = { FESHX_MB_AUTO: '1', FESHX_MB_STATIC_OUT: '/out', FESHX_MB_STATUS_PATH: '/out/status.txt' };
     const context = {
         app: { project: { activeItem: comp, workingSpace: options.managedColor ? 'sRGB IEC61966-2.1' : 'None',
@@ -184,6 +194,15 @@ assert.deepEqual(success.manifest.camera.basisY, [0, 1, 0]);
 assert.deepEqual(success.manifest.camera.basisZ, [1, 0, 0]);
 assert.notEqual(success.manifest.samplingInterpolation, 'static');
 assert.equal(success.manifest.layers[0].orderTopFirst, 1);
+
+const offsetMenu = run({
+    precomp: true, displayStart: 12.5, layerScale: 0.268,
+    panelOptions: { outputFolder: '/out', layerIndices: [2], layeredHandoff: true }
+});
+assert.equal(offsetMenu.panelResult.success, true, offsetMenu.panelResult.message);
+assert.ok(Math.abs(offsetMenu.renders[1].time - 0.7) < 1e-6);
+assert.deepEqual(offsetMenu.renders[1].matte, [0, 0, 0]);
+assert.deepEqual(offsetMenu.manifest.layers[0].transform3d.basisY, [0, 0.268, 0]);
 
 for (const [options, expectedCode] of [
     [{ mixed: true }, 'mixed-2d-3d'], [{ multiple3d: true }, 'multiple-3d-planes'],
@@ -218,6 +237,7 @@ const video = run({ video: true, panelOptions: experiment });
 assert.equal(video.panelResult.success, true, video.panelResult.message);
 assert.equal(video.manifest.layers[0].outputMode, 'native_3d_plane');
 assert.equal(video.manifest.assets[0].width, 200);
+assert.equal(video.manifest.assets[0].alpha, 'straight');
 assert.equal(video.manifest.assets[0].height, 100);
 assert.deepEqual(video.manifest.layers[0].aeScreenCorners, [12,7,212,7,12,107,212,107]);
 assert.deepEqual(video.manifest.layers[0].transform3d.origin, [400, 250, 0]);
@@ -249,6 +269,8 @@ const shaderCandidate = run({ effects: true, panelOptions: { outputFolder: '/out
 assert.equal(shaderCandidate.panelResult.success, true, shaderCandidate.panelResult && shaderCandidate.panelResult.message);
 assert.equal(shaderCandidate.manifest.layers[0].outputMode, 'native_3d_plane');
 assert.equal(shaderCandidate.manifest.layers[0].fallbackMode, 'none');
+assert.equal(shaderCandidate.manifest.assets[0].alpha, 'straight');
+assert.equal(shaderCandidate.manifest.reference.alpha, 'premultiplied-black');
 assert.ok(shaderCandidate.manifest.exportReport.issues.some(issue => issue.code === 'shader-effect-candidate'));
 const experimentalLayerBake = run({ mixed: true, multiple3d: true, solo: true,
     panelOptions: { outputFolder: '/out', layerIndices: null, experimentalLayerBake: true } });
@@ -256,7 +278,8 @@ assert.equal(experimentalLayerBake.panelResult.success, true, experimentalLayerB
 assert.equal(experimentalLayerBake.manifest.layers.length, 3);
 assert.ok(experimentalLayerBake.manifest.layers.every(layer => layer.outputMode === 'baked_visual'));
 assert.equal(experimentalLayerBake.manifest.camera, undefined);
-assert.deepEqual(experimentalLayerBake.manifest.requiredFeatures, []);
+assert.deepEqual(experimentalLayerBake.manifest.requiredFeatures, ['premultiplied-black-png']);
+assert.ok(experimentalLayerBake.manifest.assets.every(asset => asset.alpha === 'premultiplied-black'));
 assert.ok(experimentalLayerBake.manifest.exportReport.issues.some(issue => issue.code === 'experimental-layer-bake'));
 const badResolution = run({ video: true, badRender: true, panelOptions: experiment });
 assert.match(badResolution.panelResult.message, /PNG 分辨率错误/);

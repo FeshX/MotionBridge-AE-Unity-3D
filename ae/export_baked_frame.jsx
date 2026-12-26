@@ -105,14 +105,14 @@
             ',"width":' + num(comp.width) + ',"height":' + num(comp.height) +
             ',"fps":{"numerator":' + fpsNum + ',"denominator":' + fpsDen + '},"rangeSeconds":[0,' + num(duration) + '],"handoffSeconds":0},' +
             '"assets":[{"id":"frame","path":"assets/frame.png","kind":"png","width":' + num(comp.width) +
-            ',"height":' + num(comp.height) + ',"alpha":"straight"}],' +
+            ',"height":' + num(comp.height) + ',"alpha":"premultiplied-black"}],' +
             '"layers":[{"id":"baked-frame","name":"Baked frame (visual only)","parentId":null,"orderTopFirst":1,"role":"layer",' +
             '"assetId":"frame","inSeconds":0,"outSeconds":' + num(duration) +
             ',"localImageRect":[0,0,' + num(comp.width) + ',' + num(comp.height) + '],"anchor":[' + num(comp.width / 2) + ',' + num(comp.height / 2) +
             '],"snapshot":{"position":[' + num(comp.width / 2) + ',' + num(comp.height / 2) +
             '],"scalePercent":[100,100],"rotationDegrees":0,"opacityPercent":100},"outputMode":"native_2d"}],' +
-            '"transition":{"mode":"native"},"reference":{"handoffImage":"reference/handoff.png"},' +
-            '"requiredFeatures":["ui-image","canvas-group","handoff-reference"],' +
+            '"transition":{"mode":"native"},"reference":{"handoffImage":"reference/handoff.png","alpha":"premultiplied-black"},' +
+            '"requiredFeatures":["ui-image","canvas-group","handoff-reference","premultiplied-black-png"],' +
             '"exportReport":{"mode":"whole-frame-bake","sourceTimeSeconds":' + num(time) +
             ',"native3D":false,"independentLayers":false,"independentInteraction":false}}';
         write(out.fsName + "/manifest.json", manifest);

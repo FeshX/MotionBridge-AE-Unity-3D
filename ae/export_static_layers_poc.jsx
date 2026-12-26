@@ -387,6 +387,16 @@
     function sampleWorld(sampleLayer, index, method, value, time) {
         return evalPoint(sampleLayer, method, "thisComp.layer(" + index + ")." + method + "([" + num(value[0]) + "," + num(value[1]) + "," + num(value[2]) + "])", time);
     }
+    function sampleLayerBasis(probe, index, time) {
+        // Measure displacement over 100 source pixels. On scaled precomps
+        // toWorldVec can return the reciprocal of the actual layer scale.
+        var start = sampleWorld(probe, index, "toWorld", [0, 0, 0], time);
+        function axis(point) {
+            var end = sampleWorld(probe, index, "toWorld", point, time);
+            return [(end[0]-start[0])/100, (end[1]-start[1])/100, (end[2]-start[2])/100];
+        }
+        return [axis([100,0,0]), axis([0,100,0]), axis([0,0,100])];
+    }
     function sampleScreenPoint(sampleLayer, index, value, time) {
         return evalPoint(sampleLayer, "toComp", "thisComp.layer(" + index + ").toComp([" + num(value[0]) + "," + num(value[1]) + "," + num(value[2]) + "])", time);
     }
@@ -412,6 +422,146 @@
         try { return p.valueAtTime(time, false); } catch (ignore3) { fail("无法读取相机属性: " + name); }
     }
 
+    function renderHandoffPng(comp, time, file) {
+        comp.resolutionFactor = [1, 1];
+        comp.saveFrameToPng(time, file);
+        waitForPng(file.fsName);
+        verifyPngSize(file, comp.width, comp.height);
+    }
+
+    function exportLayeredHandoff(comp, time) {
+        if (!FILTER_INDICES || !FILTER_INDICES.length) { fail("请选择至少一个外层 3D 预合成作为按钮"); }
+        if (!isFinite(time) || time < 0 || time >= comp.duration || comp.frameRate <= 0 ||
+            Math.abs(comp.pixelAspect - 1) > 0.00001 ||
+            comp.width > 8192 || comp.height > 8192 ||
+            (app.project.workingSpace && app.project.workingSpace !== "None")) {
+            fail("分层交接帧需要有效的方形像素合成、最大 8192 像素边长和关闭工作色彩空间");
+        }
+        var renderer = String(comp.renderer);
+        if (renderer !== "ADBE Advanced 3d" && renderer !== "Classic 3D" && renderer !== "经典 3D") {
+            fail("分层交接帧需要经典 3D 渲染器");
+        }
+
+        for (var k = 1; k <= comp.numLayers; k++) {
+            var candidate = comp.layer(k);
+            if (candidate.solo || (isLight(candidate) && candidate.enabled && activeAt(candidate, time))) {
+                fail("请关闭独奏和当前帧的外层 3D 灯光");
+            }
+        }
+        var originalCamera = comp.activeCamera;
+        var depthOfField = originalCamera ? cameraNumber(originalCamera, "ADBE Camera Depth of Field", null, time) : null;
+        if (depthOfField !== 0 && depthOfField !== false) {
+            fail("分层交接帧需要一台活动相机并关闭景深");
+        }
+
+        var indices = FILTER_INDICES.slice(0);
+        indices.sort(function (a, b) { return a - b; });
+        for (var i = 0; i < indices.length; i++) {
+            var index = indices[i];
+            if (index < 1 || index > comp.numLayers || index !== Math.floor(index) ||
+                (i > 0 && index === indices[i - 1])) { fail("按钮图层索引无效"); }
+            var layer = comp.layer(index);
+            var source = getSource(layer);
+            if (!(source instanceof CompItem) || !layer.threeDLayer || !layer.enabled ||
+                !activeAt(layer, time) || layer.guideLayer || layer.collapseTransformation ||
+                layer.adjustmentLayer || layer.hasTrackMatte || layer.isTrackMatte ||
+                layer.preserveTransparency || (comp.motionBlur && layer.motionBlur) ||
+                (comp.frameBlending && layer.frameBlending) ||
+                layer.blendingMode !== BlendingMode.NORMAL ||
+                propertyCount(layer, "ADBE Mask Parade") > 0 ||
+                propertyCount(layer, "ADBE Effect Parade") > 0 ||
+                Math.abs(source.pixelAspect - 1) > 0.00001 ||
+                source.width > 8192 || source.height > 8192) {
+                fail("所选图层必须是可独立烘焙的普通外层 3D 预合成：" + layer.name);
+            }
+        }
+
+        var folder = new Folder(OUT_PARENT + "/MotionBridgeHandoff_" + new Date().getTime());
+        if (!folder.create()) { fail("无法创建分层交接帧目录"); }
+        var assets = ensureFolder(folder.fsName + "/assets");
+        var reference = ensureFolder(folder.fsName + "/reference");
+        var copy = comp.duplicate();
+        try {
+            copy.time = time;
+            renderHandoffPng(copy, time, new File(reference.fsName + "/handoff.png"));
+            var probe = copy.layers.addNull();
+            probe.moveToEnd();
+            probe.enabled = false;
+            var ci = originalCamera.index;
+            var camOrigin = sampleWorld(probe, ci, "toWorld", [0, 0, 0], time);
+            var camX = sampleWorld(probe, ci, "toWorldVec", [1, 0, 0], time);
+            var camY = sampleWorld(probe, ci, "toWorldVec", [0, 1, 0], time);
+            var camZ = sampleWorld(probe, ci, "toWorldVec", [0, 0, 1], time);
+            var zoom = cameraNumber(originalCamera, "ADBE Camera Zoom", 0, time);
+            if (!(zoom > 1 && zoom < 20000) || Math.abs(length(camX)-1) > 0.0001 ||
+                Math.abs(length(camY)-1) > 0.0001 || Math.abs(length(camZ)-1) > 0.0001 ||
+                Math.abs(dot(camX,camY)) > 0.0001 || Math.abs(dot(camX,camZ)) > 0.0001 ||
+                Math.abs(dot(camY,camZ)) > 0.0001 || Math.abs(determinant(camX,camY,camZ)-1) > 0.0001) {
+                fail("相机的世界基或 Zoom 超出支持范围");
+            }
+
+            function asset(id, width, height) {
+                return '{"id":' + quote(id) + ',"path":' + quote("assets/" + id + ".png") +
+                    ',"kind":"png","alpha":"premultiplied-black","width":' + num(width) + ',"height":' + num(height) + '}';
+            }
+            var images = [asset("plate", comp.width, comp.height)], buttons = [];
+            for (var n = 0; n < indices.length; n++) {
+                var li = indices[n], selected = copy.layer(li), name = "button-" + li;
+                var src = selected.source, w = src.width, h = src.height;
+                var anchor = sample(selected, "anchorPoint", null, time, null);
+                var opacity = sample(selected, "opacity", null, time, 100);
+                if (!(opacity > 0)) { fail("按钮在交接帧完全透明：" + selected.name); }
+                var origin = sampleWorld(probe, li, "toWorld", anchor, time);
+                var basis = sampleLayerBasis(probe, li, time);
+                var bx = basis[0], by = basis[1], bz = basis[2];
+                var lx = length(bx), ly = length(by), lz = length(bz);
+                if (lx < 0.000001 || ly < 0.000001 || lz < 0.000001 || determinant(bx, by, bz) <= 0 ||
+                    Math.abs(dot(bx,by)/(lx*ly)) > 0.0001 || Math.abs(dot(bx,bz)/(lx*lz)) > 0.0001 ||
+                    Math.abs(dot(by,bz)/(ly*lz)) > 0.0001) { fail("按钮包含剪切、镜像或退化变换：" + selected.name); }
+                var delta = [origin[0]-camOrigin[0], origin[1]-camOrigin[1], origin[2]-camOrigin[2]];
+                for (var c = 0; c < 4; c++) {
+                    var depth = dot(delta,camZ) + (c%2 ? w-anchor[0] : -anchor[0])*dot(bx,camZ) +
+                        (c>=2 ? h-anchor[1] : -anchor[1])*dot(by,camZ);
+                    if (!(depth > 1 && depth < 20000)) { fail("按钮超出相机裁剪范围：" + selected.name); }
+                }
+                var corners = screenCornersJson(probe, li, w, h, time);
+                // AE sourceTime includes the precomp's display start, saveFrameToPng uses local seconds.
+                var sourceTime = sampleSourceTime(probe, li, time) - (src.displayStartTime || 0);
+                if (Math.abs(sourceTime) < 0.000001) { sourceTime = 0; }
+                if (sourceTime < 0 || sourceTime >= src.duration) { fail("预合成源时间超出范围：" + selected.name); }
+                var sourceCopy = src.duplicate();
+                try {
+                    // saveFrameToPng mattes translucent pixels against the composition background.
+                    sourceCopy.bgColor = [0, 0, 0];
+                    renderHandoffPng(sourceCopy, sourceTime, new File(assets.fsName + "/" + name + ".png"));
+                }
+                finally { sourceCopy.remove(); }
+                images.push(asset(name,w,h));
+                buttons.push('{"id":"layer-' + li + '","name":' + quote(selected.name) + ',"orderTopFirst":' + (n+1) +
+                    ',"role":"button","assetId":' + quote(name) + ',"localImageRect":[0,0,' + num(w) + ',' + num(h) +
+                    '],"anchor":' + arr(anchor,2) + ',"snapshot":{"position":' + arr(origin,2) +
+                    ',"scalePercent":[100,100],"rotationDegrees":0,"opacityPercent":' + num(opacity) +
+                    '},"outputMode":"native_3d_plane","transform3d":{"origin":' + vec(origin) + ',"basisX":' + vec(bx) +
+                    ',"basisY":' + vec(by) + ',"basisZ":' + vec(bz) + '},"aeScreenCorners":' + corners + '}');
+            }
+
+            probe.remove();
+            for (var j = 0; j < indices.length; j++) { copy.layer(indices[j]).enabled = false; }
+            renderHandoffPng(copy, time, new File(assets.fsName + "/plate.png"));
+            var manifest = '{"format":"feshx.motionbridge","version":"1.0","sourceProjectId":"ae-layered-handoff",' +
+                '"composition":{"id":"layered-handoff","name":' + quote(comp.name) + ',"width":' + num(comp.width) +
+                ',"height":' + num(comp.height) + ',"fps":{"numerator":' + Math.round(comp.frameRate*1000) +
+                ',"denominator":1000},"rangeSeconds":[0,' + num(comp.duration) + '],"handoffSeconds":' + num(time) +
+                '},"assets":[' + images.join(",") + '],"layers":[' + buttons.join(",") + '],"handoffPlateAssetId":"plate",' +
+                '"camera":{"type":"single-node","position":' + vec(camOrigin) + ',"basisX":' + vec(camX) +
+                ',"basisY":' + vec(camY) + ',"basisZ":' + vec(camZ) + ',"zoom":' + num(zoom) + ',"nearClip":1,"farClip":20000},' +
+                '"transition":{"mode":"native"},"reference":{"handoffImage":"reference/handoff.png","alpha":"premultiplied-black"},' +
+                '"requiredFeatures":["layered-handoff","native-3d-plane","classic-3d-camera","world-camera-basis","premultiplied-black-png"]}';
+            writeText(folder.fsName + "/manifest.json", manifest);
+            report("分层交接帧已导出，按钮 " + buttons.length + " 个。请在 Unity 查看参考帧误差和点击区域。", true, folder.fsName);
+        } finally { copy.remove(); }
+    }
+
     var failureReportPath = "";
     try {
         if (!app.project || !(app.project.activeItem instanceof CompItem)) { fail("请先在 AE 中选中或打开要导出的合成"); }
@@ -422,6 +572,7 @@
             OUT_PARENT = selectedParent.fsName;
         }
         var time = comp.time;
+        if (options && options.layeredHandoff === true) { exportLayeredHandoff(comp, time); return; }
         var issues = [];
         var visuals = [];
         var cameras = [];
@@ -598,7 +749,7 @@
         if (!out.create()) { fail("无法创建导出目录: " + out.fsName); }
         var assets = ensureFolder(out.fsName + "/assets");
         var reference = ensureFolder(out.fsName + "/reference");
-        var assetsJson = [], layersJson = [], required = [];
+        var assetsJson = [], layersJson = [], required = ["premultiplied-black-png"];
         if (has3d && !EXPERIMENTAL_LAYER_BAKE) { required.push("native-3d-plane"); }
         if (camera) { required.push("classic-3d-camera"); required.push("world-camera-basis"); }
 
@@ -632,8 +783,11 @@
                 position = [comp.width / 2, comp.height / 2];
                 scale = [100, 100]; rotation = 0; opacity = 100;
             }
+            // AE's saveFrameToPng stores rendered RGB associated with alpha over black.
+            // Copied PNGs retain their verified straight alpha; supported video is opaque.
+            var alpha = nativePixels || videoPixels ? "straight" : "premultiplied-black";
             assetsJson.push('{"id":' + quote(assetId) + ',"path":"assets/' + assetName +
-                '","kind":"png","width":' + num(width) + ',"height":' + num(height) + ',"alpha":"straight"}');
+                '","kind":"png","width":' + num(width) + ',"height":' + num(height) + ',"alpha":' + quote(alpha) + '}');
             var layerJson = '{"id":"layer-' + item.index + '","name":' + quote(layer.name) +
                 ',"parentId":null,"orderTopFirst":' + (n + 1) + ',"role":' +
                 quote(/^\s*\[button\]/i.test(layer.name) ? "button" : "layer") +
@@ -646,9 +800,8 @@
                 ',"fallbackMode":' + quote(outputMode === "baked_visual" ? "ae_baked_frame" : "none");
             if (layer.threeDLayer && !item.rasterize && !EXPERIMENTAL_LAYER_BAKE) {
                 var origin = sampleWorld(sampleNode, item.index, "toWorld", anchor, time);
-                var basisX = sampleWorld(sampleNode, item.index, "toWorldVec", [1, 0, 0], time);
-                var basisY = sampleWorld(sampleNode, item.index, "toWorldVec", [0, 1, 0], time);
-                var basisZ = sampleWorld(sampleNode, item.index, "toWorldVec", [0, 0, 1], time);
+                var layerBasis = sampleLayerBasis(sampleNode, item.index, time);
+                var basisX = layerBasis[0], basisY = layerBasis[1], basisZ = layerBasis[2];
                 var lx = length(basisX), ly = length(basisY), lz = length(basisZ);
                 if (lx < 0.000001 || ly < 0.000001 || lz < 0.000001 || determinant(basisX, basisY, basisZ) <= 0 ||
                     Math.abs(dot(basisX, basisY) / (lx * ly)) > 0.0001 || Math.abs(dot(basisX, basisZ) / (lx * lz)) > 0.0001 ||
@@ -688,7 +841,7 @@
                 ',"basisX":' + vec(camX) + ',"basisY":' + vec(camY) + ',"basisZ":' + vec(camZ) +
                 ',"nearClip":1,"farClip":20000}';
         }
-        manifest += ',"transition":{"mode":"native"},"reference":{"handoffImage":"reference/handoff.png"},"requiredFeatures":[';
+        manifest += ',"transition":{"mode":"native"},"reference":{"handoffImage":"reference/handoff.png","alpha":"premultiplied-black"},"requiredFeatures":[';
         for (var r = 0; r < required.length; r++) { if (r > 0) { manifest += ","; } manifest += quote(required[r]); }
         manifest += '],"exportReport":{"renderer":' + quote(renderer) + ',"issues":' + issuesJson(issues) + '}}';
         writeText(out.fsName + "/manifest.json", manifest);

@@ -162,7 +162,7 @@ namespace FeshX.MotionBridge.Editor.Build
 
                 try
                 {
-                    File.Copy(asset.AbsolutePath, absolute, true);
+                    CopySpritePng(asset.AbsolutePath, absolute, asset.Alpha);
                 }
                 catch (Exception exception)
                 {
@@ -175,9 +175,18 @@ namespace FeshX.MotionBridge.Editor.Build
 
             AssetDatabase.Refresh();
 
+            HashSet<string> readableAssets = new HashSet<string>(StringComparer.Ordinal);
+            if (!string.IsNullOrEmpty(manifest.HandoffPlateAssetId))
+            {
+                foreach (LayerDef layer in manifest.Layers)
+                {
+                    readableAssets.Add(layer.AssetId);
+                }
+            }
+
             foreach (KeyValuePair<string, string> pair in map)
             {
-                ApplySpriteImportSettings(pair.Value, diagnostics);
+                ApplySpriteImportSettings(pair.Value, diagnostics, readableAssets.Contains(pair.Key));
             }
 
             return map;
@@ -212,7 +221,7 @@ namespace FeshX.MotionBridge.Editor.Build
             string assetPath = outputDirectory + "/assets/handoff_overlay.png";
             try
             {
-                File.Copy(manifest.Reference.AbsolutePath, ToAbsolute(assetPath), true);
+                CopySpritePng(manifest.Reference.AbsolutePath, ToAbsolute(assetPath), manifest.Reference.Alpha);
             }
             catch (Exception exception)
             {
@@ -226,7 +235,51 @@ namespace FeshX.MotionBridge.Editor.Build
             return assetPath;
         }
 
-        private static void ApplySpriteImportSettings(string assetPath, DiagnosticBag diagnostics)
+        private static void CopySpritePng(string source, string destination, string alpha)
+        {
+            if (alpha != BundleLoader.BlackPremultipliedAlpha)
+            {
+                File.Copy(source, destination, true);
+                return;
+            }
+
+            Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                if (!texture.LoadImage(File.ReadAllBytes(source)))
+                {
+                    throw new InvalidDataException("无法解码预乘 PNG：" + source);
+                }
+
+                Color32[] pixels = texture.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    Color32 pixel = pixels[i];
+                    if (pixel.a == 255)
+                    {
+                        continue;
+                    }
+
+                    pixels[i] = new Color32(Unpremultiply(pixel.r, pixel.a), Unpremultiply(pixel.g, pixel.a),
+                        Unpremultiply(pixel.b, pixel.a), pixel.a);
+                }
+
+                texture.SetPixels32(pixels);
+                texture.Apply(false);
+                File.WriteAllBytes(destination, texture.EncodeToPNG());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static byte Unpremultiply(byte channel, byte alpha)
+        {
+            return alpha == 0 ? (byte)0 : (byte)Math.Min(255, (channel * 255 + alpha / 2) / alpha);
+        }
+
+        private static void ApplySpriteImportSettings(string assetPath, DiagnosticBag diagnostics, bool readable = false)
         {
             TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
             if (importer == null)
@@ -238,6 +291,7 @@ namespace FeshX.MotionBridge.Editor.Build
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.alphaIsTransparency = true;
+            importer.isReadable = readable;
             importer.mipmapEnabled = false;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.filterMode = FilterMode.Bilinear;

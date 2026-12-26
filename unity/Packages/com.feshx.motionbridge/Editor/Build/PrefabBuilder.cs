@@ -41,9 +41,39 @@ namespace FeshX.MotionBridge.Editor.Build
         {
             CompositionDef composition = manifest.Composition;
 
+            bool layeredHandoff = !string.IsNullOrEmpty(manifest.HandoffPlateAssetId);
             List<LayerDef> ordered = new List<LayerDef>(manifest.Layers);
             // AE 中 orderTopFirst = 1 是最上层；uGUI 中同级后加入的绘制在上面。
-            ordered.Sort((a, b) => b.OrderTopFirst.CompareTo(a.OrderTopFirst));
+            Vector3 normal = Vector3.zero;
+            Vector3 eye = Vector3.zero;
+            bool sortByDepth = layeredHandoff && ordered.Count > 1 && manifest.Camera != null;
+            if (sortByDepth)
+            {
+                eye = ToVector3(manifest.Camera.Position);
+                var first = ordered[0].Transform3D;
+                normal = Vector3.Cross(ToVector3(first.BasisX).normalized,
+                    ToVector3(first.BasisY).normalized).normalized;
+                sortByDepth = ordered.TrueForAll(layer =>
+                    Mathf.Abs(Vector3.Dot(ToVector3(layer.Transform3D.BasisX).normalized, normal)) < 0.00001f &&
+                    Mathf.Abs(Vector3.Dot(ToVector3(layer.Transform3D.BasisY).normalized, normal)) < 0.00001f);
+            }
+            if (layeredHandoff && ordered.Count > 1 && !sortByDepth)
+            {
+                diagnostics.Warn(DiagnosticCodes.UnsupportedFeature, "$.layers",
+                    "按钮平面不平行，当前使用 AE 图层列表排序。请核对重叠区域的遮挡和点击。");
+            }
+            ordered.Sort((a, b) =>
+            {
+                if (sortByDepth)
+                {
+                    // Along a shared viewing ray, parallel planes are encountered in order of distance from the eye.
+                    float aDepth = Mathf.Abs(Vector3.Dot(ToVector3(a.Transform3D.Origin) - eye, normal));
+                    float bDepth = Mathf.Abs(Vector3.Dot(ToVector3(b.Transform3D.Origin) - eye, normal));
+                    int depthOrder = bDepth.CompareTo(aDepth);
+                    if (depthOrder != 0) return depthOrder;
+                }
+                return b.OrderTopFirst.CompareTo(a.OrderTopFirst);
+            });
 
             GameObject root = new GameObject(composition.Name, typeof(RectTransform));
             try
@@ -81,6 +111,11 @@ namespace FeshX.MotionBridge.Editor.Build
                         : Quaternion.identity;
 
                     canvas.worldCamera = camera;
+                    if (layeredHandoff)
+                    {
+                        AddHandoffPlate(camera, composition, (float)manifest.Camera.Zoom,
+                            spriteAssetPaths[manifest.HandoffPlateAssetId]);
+                    }
                     root.AddComponent<GraphicRaycaster>();
                 }
                 else
@@ -103,7 +138,7 @@ namespace FeshX.MotionBridge.Editor.Build
                 for (int i = 0; i < ordered.Count; i++)
                 {
                     LayerDef layer = ordered[i];
-                    LayerNode node = CreateLayerNode(root, layer, usedNames, spriteAssetPaths, generatedDirectory, diagnostics, is3D);
+                    LayerNode node = CreateLayerNode(root, layer, usedNames, spriteAssetPaths, generatedDirectory, diagnostics, is3D, layeredHandoff);
                     if (node == null)
                     {
                         diagnostics.Error(DiagnosticCodes.ImportFailed, "$.layers",
@@ -191,6 +226,19 @@ namespace FeshX.MotionBridge.Editor.Build
             {
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static void AddHandoffPlate(Camera camera, CompositionDef composition, float distance, string spritePath)
+        {
+            GameObject plate = new GameObject("MotionBridge Handoff Plate", typeof(RectTransform), typeof(Image));
+            RectTransform rect = (RectTransform)plate.transform;
+            rect.SetParent(camera.transform, false);
+            rect.sizeDelta = new Vector2((float)composition.Width, (float)composition.Height);
+            rect.localPosition = Vector3.forward * distance;
+
+            Image image = plate.GetComponent<Image>();
+            image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
+            image.raycastTarget = false;
         }
 
         private static void CreateHandoffOverlay(
@@ -422,7 +470,8 @@ namespace FeshX.MotionBridge.Editor.Build
             Dictionary<string, string> spriteAssetPaths,
             string generatedDirectory,
             DiagnosticBag diagnostics,
-            bool is3D)
+            bool is3D,
+            bool alphaHitTest)
         {
             if (layer.LocalImageRect == null || layer.Anchor == null || layer.Snapshot == null)
             {
@@ -530,6 +579,7 @@ namespace FeshX.MotionBridge.Editor.Build
             MotionBridgeNode node = gameObject.AddComponent<MotionBridgeNode>();
             node.layerId = layer.Id;
             node.sourceName = layer.Name;
+            node.UseAlphaHitTest = alphaHitTest && layer.IsButton;
 
             return new LayerNode
             {
