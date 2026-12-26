@@ -2,14 +2,14 @@
 (function (host) {
     var scriptFolder = new File($.fileName).parent;
     var lastPath = "";
-    var panel = (host instanceof Panel) ? host : new Window("palette", "FeshX MotionBridge", undefined, { resizeable: true });
+    var panel = (host instanceof Panel) ? host : new Window("palette", "MotionBridge | AE → Unity 3D", undefined, { resizeable: true });
     panel.orientation = "column";
     panel.alignChildren = ["fill", "top"];
     panel.spacing = 8;
     panel.margins = 12;
 
-    var heading = panel.add("statictext", undefined, "FeshX MotionBridge  |  AE → Unity");
-    var scope = panel.add("statictext", undefined, "实验版支持静帧、分层交接和工作区运动采样。", { multiline: true });
+    var heading = panel.add("statictext", undefined, "MotionBridge  |  AE → Unity 3D");
+    var scope = panel.add("statictext", undefined, "支持静帧、分层交接和工作区 3D 运动采样（实验）。", { multiline: true });
     var compositionBox = panel.add("panel", undefined, "当前合成");
     compositionBox.orientation = "column";
     compositionBox.alignChildren = ["fill", "top"];

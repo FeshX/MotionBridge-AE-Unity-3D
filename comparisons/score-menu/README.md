@@ -1,8 +1,14 @@
 # 代神行窃 · 原声版　AE 与 Unity 末段逐帧对照
 
-**[下载离线对照包（442 MiB）](https://github.com/FeshX/feshx-motionbridge-ae-unity-ae-motionbridge/releases/download/score-menu-451-v1/MotionBridge-Score-Comparison.zip)** · [发布页](https://github.com/FeshX/feshx-motionbridge-ae-unity-ae-motionbridge/releases/tag/score-menu-451-v1) · [并排视频](Compare.mp4) · [逐帧数据](pixels.csv)
+这是 [MotionBridge · AE → Unity 3D](../../README.md) 的个人游戏测试案例。[下载双端插件](https://github.com/FeshX/MotionBridge-AE-Unity-3D/releases/latest)
+
+**[下载离线对照包（442 MiB）](https://github.com/FeshX/MotionBridge-AE-Unity-3D/releases/download/score-menu-451-v1/MotionBridge-Score-Comparison.zip)** · [发布页](https://github.com/FeshX/MotionBridge-AE-Unity-3D/releases/tag/score-menu-451-v1) · [并排视频](Compare.mp4) · [逐帧数据](pixels.csv)
 
 完整解压后双击 `inspect.html`，无需安装 AE 或 Unity。拖动分隔线比较同一帧，用左右方向键逐帧查看，点「AE 原图」或「Unity 原图」查看原始 PNG。第 759 帧的平均通道差最高，第 790 帧是按钮入场，第 1170 帧是交接基准。
+
+| AE 与 Unity 同帧对照 | Unity 按钮跳转 |
+| --- | --- |
+| ![左侧为 AE，右侧为 Unity](../../docs/media/wipe.gif) | ![点击终端和任务，再返回菜单](../../docs/media/click.gif) |
 
 ![第 788 帧的并排预览，左侧是 AE，右侧是 Unity](compare-check.png)
 
